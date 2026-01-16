@@ -1,0 +1,157 @@
+{
+  "date": "2026-01-16",
+  "session": "Morning Class - 9:00 AM",
+  "course": "Data Structures CS201",
+  "records": [
+    {
+      "timestamp": "2026-01-16T09:02:15",
+      "face_id": "A101",
+      "qr_id": "A101",
+      "fingerprint_id": "A101",
+      "fingerprint_quality": 95,
+      "liveness_passed": true,
+      "expected": "APPROVED",
+      "note": "Perfect attendance - all factors match"
+    },
+    {
+      "timestamp": "2026-01-16T09:03:42",
+      "face_id": "A102",
+      "qr_id": "A102",
+      "fingerprint_id": "A102",
+      "fingerprint_quality": 88,
+      "liveness_passed": true,
+      "expected": "APPROVED",
+      "note": "Good attendance - all factors valid"
+    },
+    {
+      "timestamp": "2026-01-16T09:05:18",
+      "face_id": "A103",
+      "qr_id": "A104",
+      "fingerprint_id": "A103",
+      "fingerprint_quality": 90,
+      "liveness_passed": true,
+      "expected": "DENIED",
+      "note": "Identity mismatch - QR card belongs to different student (proxy attendance attempt)"
+    },
+    {
+      "timestamp": "2026-01-16T09:07:33",
+      "face_id": "A105",
+      "qr_id": "A105",
+      "fingerprint_id": "A106",
+      "fingerprint_quality": 92,
+      "liveness_passed": true,
+      "expected": "DENIED",
+      "note": "Identity mismatch - fingerprint doesn't match face/QR (proxy attempt)"
+    },
+    {
+      "timestamp": "2026-01-16T09:09:05",
+      "face_id": "A108",
+      "qr_id": "A108",
+      "fingerprint_id": "A108",
+      "fingerprint_quality": 87,
+      "liveness_passed": true,
+      "expected": "DENIED",
+      "note": "Suspended student - account status prevents attendance"
+    },
+    {
+      "timestamp": "2026-01-16T09:10:44",
+      "face_id": "A107",
+      "qr_id": "A107",
+      "fingerprint_id": "A107",
+      "fingerprint_quality": 55,
+      "liveness_passed": true,
+      "expected": "DENIED",
+      "note": "Poor fingerprint quality - below acceptance threshold"
+    },
+    {
+      "timestamp": "2026-01-16T09:12:21",
+      "face_id": "A109",
+      "qr_id": "A109",
+      "fingerprint_id": "A109",
+      "fingerprint_quality": 91,
+      "liveness_passed": false,
+      "expected": "DENIED",
+      "note": "Liveness check failed - possible spoof attempt"
+    },
+    {
+      "timestamp": "2026-01-16T09:14:07",
+      "face_id": "A110",
+      "qr_id": "A110",
+      "fingerprint_id": "A110",
+      "fingerprint_quality": 68,
+      "liveness_passed": true,
+      "expected": "APPROVED_WITH_WARNING",
+      "note": "Borderline fingerprint quality - approved with warning"
+    },
+    {
+      "timestamp": "2026-01-16T09:15:52",
+      "face_id": "INVALID_FACE",
+      "qr_id": "A111",
+      "fingerprint_id": "A111",
+      "fingerprint_quality": 85,
+      "liveness_passed": true,
+      "expected": "DENIED",
+      "note": "Face recognition failure - partial validation failure"
+    },
+    {
+      "timestamp": "2026-01-16T09:17:30",
+      "face_id": "A112",
+      "qr_id": "INVALID_QR",
+      "fingerprint_id": "A112",
+      "fingerprint_quality": 83,
+      "liveness_passed": true,
+      "expected": "DENIED",
+      "note": "ID card format invalid - partial validation failure"
+    },
+    {
+      "timestamp": "2026-01-16T09:19:15",
+      "face_id": "A113",
+      "qr_id": "A114",
+      "fingerprint_id": "A115",
+      "fingerprint_quality": 89,
+      "liveness_passed": true,
+      "expected": "DENIED",
+      "note": "All three IDs different - major proxy attendance attempt"
+    },
+    {
+      "timestamp": "2026-01-16T09:21:03",
+      "face_id": "A999",
+      "qr_id": "A999",
+      "fingerprint_id": "A999",
+      "fingerprint_quality": 94,
+      "liveness_passed": true,
+      "expected": "DENIED",
+      "note": "Student not enrolled in database"
+    },
+    {
+      "timestamp": "2026-01-16T09:22:48",
+      "face_id": "A116",
+      "qr_id": "A116",
+      "fingerprint_id": "A116",
+      "fingerprint_quality": 97,
+      "liveness_passed": true,
+      "expected": "APPROVED",
+      "note": "Excellent attendance - high quality biometrics"
+    },
+    {
+      "timestamp": "2026-01-16T09:24:35",
+      "face_id": "A117",
+      "qr_id": "A117",
+      "fingerprint_id": "A117",
+      "fingerprint_quality": 72,
+      "liveness_passed": true,
+      "expected": "APPROVED",
+      "note": "Good attendance - acceptable quality"
+    },
+    {
+      "timestamp": "2026-01-16T09:26:12",
+      "face_id": "A108",
+      "qr_id": "A109",
+      "fingerprint_id": "A110",
+      "fingerprint_quality": 45,
+      "liveness_passed": false,
+      "expected": "DENIED",
+      "note": "Multiple violations - suspended account + identity mismatch + poor quality + liveness failure"
+    }
+  ]
+}

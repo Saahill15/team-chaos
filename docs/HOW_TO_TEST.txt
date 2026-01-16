@@ -1,0 +1,80 @@
+﻿==================================================================
+MANUAL TESTING GUIDE - ID CARD VALIDATOR
+==================================================================
+
+CREATED FILES:
+1. MANUAL_TESTING_GUIDE.md - Complete testing instructions  
+2. id_card_validator.py - The main module to test
+3. test_id_card.py - Basic test script
+4. test_id_card_comprehensive.py - Full test suite
+
+==================================================================
+HOW TO TEST MANUALLY (3 Ways):
+==================================================================
+
+METHOD 1: Python Interactive (Best for manual testing)
+------------------------------------------------------
+Once Python is installed, run:
+
+  python
+
+Then type these commands one by one:
+
+  from id_card_validator import IDCardValidator
+  v = IDCardValidator()
+  
+  # Test valid student
+  v.verify_id_card('A101', 'D1')
+  
+  # Test suspended  
+  v.verify_id_card('A108', 'D1')
+  
+  # Test not found
+  v.verify_id_card('A999', 'D1')
+  
+  # Test invalid format
+  v.verify_id_card('B101', 'D1')
+
+METHOD 2: Run Test Scripts
+---------------------------
+  python test_id_card.py
+  python test_id_card_comprehensive.py
+  
+METHOD 3: Run Demo
+------------------
+  python id_card_validator.py
+
+==================================================================
+TEST CASES TO TRY:
+==================================================================
+
+SHOULD PASS (Valid):
+  A101 - Alice Johnson (CSE Year 3)
+  A102 - Bob Smith (CSE Year 3)
+  A105 - Eve Taylor (ME Year 3) 
+  A110 - Jack Wilson (CSE Year 3)
+  A120 - Tina Scott (CSE Year 3)
+
+SHOULD FAIL:  
+  A108 - Suspended student
+  A999 - Not in database
+  A200 - Not in database
+  B101 - Invalid prefix
+  A1   - Too short
+  A1234 - Too long
+  123  - No letter prefix
+
+==================================================================
+WHAT TO LOOK FOR:
+==================================================================
+
+Each test shows 4 validation steps:
+  [1] QR Code Scan
+  [2] Format Check (A + 3 digits)
+  [3] Database Lookup
+  [4] Status Verification
+
+SUCCESS shows: Student name, department, year
+FAILURE shows: Which step failed and why
+
+==================================================================

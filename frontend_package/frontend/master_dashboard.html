@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Chaos - Complete Attendance System Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            margin-bottom: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+        
+        h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        
+        .team-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .tab-button {
+            background: white;
+            padding: 20px 40px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .tab-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+        }
+        
+        .tab-icon {
+            font-size: 1.5em;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .module-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        
+        .module-title {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .module-description {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .test-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .test-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+            border-left-color: #764ba2;
+        }
+        
+        .test-card-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .test-card-desc {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+        
+        .test-card-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 1.05em;
+        }
+        
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 15px;
+            font-size: 1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        input[type="text"]:focus, textarea:focus, select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            min-height: 200px;
+            resize: vertical;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 35px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .result-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border: 2px solid #e9ecef;
+            display: none;
+        }
+        
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-header {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .result-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .result-item.success {
+            border-left-color: #27ae60;
+            background: #d5f4e6;
+        }
+        
+        .result-item.warning {
+            border-left-color: #f39c12;
+            background: #fff3cd;
+        }
+        
+        .result-item.error {
+            border-left-color: #e74c3c;
+            background: #fadbd8;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+        
+        .quick-actions {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 30px;
+        }
+        
+        .quick-actions h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        
+        .quick-action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .quick-action-btn {
+            background: white;
+            color: #f5576c;
+            padding: 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quick-action-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        
+        .iframe-container {
+            width: 100%;
+            height: 800px;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            background: white;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .tab-button {
+                padding: 15px 25px;
+                font-size: 1em;
+            }
+            
+            .test-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🛡️ Team Chaos Attendance System</h1>
+            <p class="subtitle">Complete Multi-Factor Verification & Anomaly Detection Platform</p>
+            <span class="team-badge">🏆 Hackathon Project 2026</span>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="tab-button active" onclick="switchTab('overview')">
+                <span class="tab-icon">🏠</span>
+                <span>Overview</span>
+            </button>
+            <button class="tab-button" onclick="switchTab('anomaly')">
+                <span class="tab-icon">🔍</span>
+                <span>Anomaly Detection</span>
+            </button>
+            <button class="tab-button" onclick="switchTab('idcard')">
+                <span class="tab-icon">🎓</span>
+                <span>ID Card Validator</span>
+            </button>
+            <button class="tab-button" onclick="switchTab('fingerprint')">
+                <span class="tab-icon">👆</span>
+                <span>Fingerprint Validator</span>
+            </button>
+            <button class="tab-button" onclick="switchTab('multifactor')">
+                <span class="tab-icon">🛡️</span>
+                <span>Multi-Factor System</span>
+            </button>
+        </div>
+        
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <div class="module-card">
+                <div class="module-title">
+                    <span>📊</span>
+                    <span>System Overview</span>
+                </div>
+                <div class="module-description">
+                    Welcome to the Team Chaos Attendance Verification System! This comprehensive platform prevents proxy attendance through multi-layered authentication and intelligent anomaly detection.
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">4</div>
+                        <div class="stat-label">Validation Modules</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Authentication Factors</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">20</div>
+                        <div class="stat-label">Enrolled Students</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">Anomaly Rules</div>
+                    </div>
+                </div>
+                
+                <div class="test-grid">
+                    <div class="test-card" onclick="switchTab('anomaly')">
+                        <span class="test-card-badge">Module 1</span>
+                        <div class="test-card-title">🔍 Anomaly Detection</div>
+                        <div class="test-card-desc">
+                            Rule-based anomaly detection with 5 detection rules: unusual time, rapid location changes, multiple locations, suspicious patterns, and frequency analysis.
+                        </div>
+                    </div>
+                    
+                    <div class="test-card" onclick="switchTab('idcard')">
+                        <span class="test-card-badge">Factor 1</span>
+                        <div class="test-card-title">🎓 ID Card Validation</div>
+                        <div class="test-card-desc">
+                            4-step QR code validation: format check, database lookup, status verification, and integrity validation. Tests valid cards, invalid formats, and suspended accounts.
+                        </div>
+                    </div>
+                    
+                    <div class="test-card" onclick="switchTab('fingerprint')">
+                        <span class="test-card-badge">Factor 3</span>
+                        <div class="test-card-title">👆 Fingerprint Biometric</div>
+                        <div class="test-card-desc">
+                            5-step biometric validation: quality check (60+ threshold), feature extraction, matching, liveness detection, and account status. Prevents spoofing attempts.
+                        </div>
+                    </div>
+                    
+                    <div class="test-card" onclick="switchTab('multifactor')">
+                        <span class="test-card-badge">Complete</span>
+                        <div class="test-card-title">🛡️ Multi-Factor Verification</div>
+                        <div class="test-card-desc">
+                            Complete 3-factor authentication: ID Card → Face Recognition → Fingerprint. Cross-validates identity consistency and calculates risk scores (0-170 scale).
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <h3>⚡ Quick Actions</h3>
+                <div class="quick-action-grid">
+                    <button class="quick-action-btn" onclick="openModule('IDcard/id_card_tester.html')">
+                        🎓 Test ID Card Module
+                    </button>
+                    <button class="quick-action-btn" onclick="openModule('fingerprint_auth/fingerprint_tester.html')">
+                        👆 Test Fingerprint Module
+                    </button>
+                    <button class="quick-action-btn" onclick="openModule('fingerprint_auth/fingerprint_test_all_cases.html')">
+                        🧪 Fingerprint Test Cases
+                    </button>
+                    <button class="quick-action-btn" onclick="openModule('multi_factor_tester.html')">
+                        🛡️ Multi-Factor Verification
+                    </button>
+                    <button class="quick-action-btn" onclick="openModule('dashboard.html')">
+                        📊 Anomaly Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Anomaly Detection Tab -->
+        <div id="anomaly" class="tab-content">
+            <div class="module-card">
+                <div class="module-title">
+                    <span>🔍</span>
+                    <span>Anomaly Detection Engine</span>
+                </div>
+                <div class="module-description">
+                    Rule-based anomaly detection system that analyzes attendance patterns to identify suspicious behavior. No machine learning required - uses weighted scoring across 5 detection rules.
+                </div>
+                
+                <div class="input-section">
+                    <div class="input-group">
+                        <label class="input-label">Attendance Records (JSON):</label>
+                        <textarea id="anomalyInput" placeholder='[
+  {
+    "student_id": "A101",
+    "timestamp": "2026-01-16T09:00:00",
+    "location": "Building A - Room 301",
+    "device_id": "D1"
+  },
+  {
+    "student_id": "A101",
+    "timestamp": "2026-01-16T09:05:00",
+    "location": "Building C - Room 501",
+    "device_id": "D3"
+  }
+]'>Sample attendance records loaded. Modify or paste your own JSON data here...</textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="runAnomalyDetection()">
+                            🔍 Detect Anomalies
+                        </button>
+                        <button class="btn btn-secondary" onclick="loadSampleAnomalies()">
+                            📋 Load Sample Data
+                        </button>
+                        <button class="btn btn-secondary" onclick="openModule('dashboard.html')">
+                            📊 Open Dashboard
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="anomalyResults" class="result-box">
+                    <div class="result-header">Detection Results</div>
+                    <div id="anomalyContent"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ID Card Tab -->
+        <div id="idcard" class="tab-content">
+            <div class="module-card">
+                <div class="module-title">
+                    <span>🎓</span>
+                    <span>ID Card Validator (Factor 1)</span>
+                </div>
+                <div class="module-description">
+                    QR code-based ID card validation with 4-step verification process. First authentication factor in the multi-factor system.
+                </div>
+                
+                <iframe src="IDcard/id_card_tester.html" class="iframe-container"></iframe>
+            </div>
+        </div>
+        
+        <!-- Fingerprint Tab -->
+        <div id="fingerprint" class="tab-content">
+            <div class="module-card">
+                <div class="module-title">
+                    <span>👆</span>
+                    <span>Fingerprint Validator (Factor 3)</span>
+                </div>
+                <div class="module-description">
+                    Biometric fingerprint authentication with quality assessment and liveness detection. Third authentication factor with quality threshold of 60.
+                </div>
+                
+                <div class="button-group" style="margin-bottom: 20px;">
+                    <button class="btn btn-primary" onclick="loadFingerprintModule('basic')">
+                        👆 Basic Fingerprint Tester
+                    </button>
+                    <button class="btn btn-secondary" onclick="loadFingerprintModule('comprehensive')">
+                        🧪 All Test Cases
+                    </button>
+                </div>
+                
+                <iframe id="fingerprintFrame" src="fingerprint_auth/fingerprint_tester.html" class="iframe-container"></iframe>
+            </div>
+        </div>
+        
+        <!-- Multi-Factor Tab -->
+        <div id="multifactor" class="tab-content">
+            <div class="module-card">
+                <div class="module-title">
+                    <span>🛡️</span>
+                    <span>Multi-Factor Verification System</span>
+                </div>
+                <div class="module-description">
+                    Complete 3-factor authentication system: <strong>ID Card → Face Recognition → Fingerprint</strong>. 
+                    Cross-validates identity consistency and calculates risk scores (0-170 scale). Detects proxy attendance attempts through identity mismatches.
+                </div>
+                
+                <iframe src="multi_factor_tester.html" class="iframe-container"></iframe>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active from all buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Activate button
+            event.target.closest('.tab-button').classList.add('active');
+        }
+        
+        // Open module in new window
+        function openModule(filename) {
+            window.open(filename, '_blank');
+        }
+        
+        // Load sample anomaly data
+        function loadSampleAnomalies() {
+            const sampleData = [
+                {
+                    "student_id": "A101",
+                    "timestamp": "2026-01-16T09:00:00",
+                    "location": "Building A - Room 301",
+                    "device_id": "D1"
+                },
+                {
+                    "student_id": "A101",
+                    "timestamp": "2026-01-16T09:05:00",
+                    "location": "Building C - Room 501",
+                    "device_id": "D3"
+                },
+                {
+                    "student_id": "A102",
+                    "timestamp": "2026-01-16T03:30:00",
+                    "location": "Building B - Room 201",
+                    "device_id": "D2"
+                },
+                {
+                    "student_id": "A103",
+                    "timestamp": "2026-01-16T10:00:00",
+                    "location": "Building A - Room 301",
+                    "device_id": "D1"
+                },
+                {
+                    "student_id": "A103",
+                    "timestamp": "2026-01-16T10:15:00",
+                    "location": "Building A - Room 301",
+                    "device_id": "D1"
+                },
+                {
+                    "student_id": "A103",
+                    "timestamp": "2026-01-16T10:30:00",
+                    "location": "Building A - Room 301",
+                    "device_id": "D1"
+                }
+            ];
+            
+            document.getElementById('anomalyInput').value = JSON.stringify(sampleData, null, 2);
+        }
+        
+        // Run anomaly detection
+        function runAnomalyDetection() {
+            const input = document.getElementById('anomalyInput').value;
+            const resultsBox = document.getElementById('anomalyResults');
+            const resultsContent = document.getElementById('anomalyContent');
+            
+            try {
+                const records = JSON.parse(input);
+                
+                // Simulate detection (in real implementation, this would call the Python backend)
+                const anomalies = detectAnomalies(records);
+                
+                let html = '<div class="stats-grid">';
+                html += `<div class="stat-card"><div class="stat-value">${records.length}</div><div class="stat-label">Total Records</div></div>`;
+                html += `<div class="stat-card"><div class="stat-value">${anomalies.length}</div><div class="stat-label">Anomalies Detected</div></div>`;
+                html += `<div class="stat-card"><div class="stat-value">${((anomalies.length / records.length) * 100).toFixed(1)}%</div><div class="stat-label">Anomaly Rate</div></div>`;
+                html += '</div>';
+                
+                html += '<div style="margin-top: 30px;">';
+                anomalies.forEach(anomaly => {
+                    html += `
+                        <div class="result-item warning">
+                            <strong>🚨 ${anomaly.type}</strong><br>
+                            Student: ${anomaly.student_id}<br>
+                            Risk Score: ${anomaly.risk_score}<br>
+                            Reason: ${anomaly.reason}
+                        </div>
+                    `;
+                });
+                
+                if (anomalies.length === 0) {
+                    html += '<div class="result-item success"><strong>✅ No anomalies detected</strong><br>All attendance records appear normal.</div>';
+                }
+                html += '</div>';
+                
+                resultsContent.innerHTML = html;
+                resultsBox.classList.add('show');
+                
+            } catch (e) {
+                resultsContent.innerHTML = `<div class="result-item error"><strong>❌ Error</strong><br>Invalid JSON format: ${e.message}</div>`;
+                resultsBox.classList.add('show');
+            }
+        }
+        
+        // Simple anomaly detection logic (simulated)
+        function detectAnomalies(records) {
+            const anomalies = [];
+            const locationMap = new Map();
+            const frequencyMap = new Map();
+            
+            records.forEach(record => {
+                const timestamp = new Date(record.timestamp);
+                const hour = timestamp.getHours();
+                
+                // Rule 1: Unusual time
+                if (hour < 6 || hour > 22) {
+                    anomalies.push({
+                        type: "Unusual Time",
+                        student_id: record.student_id,
+                        risk_score: 30,
+                        reason: `Attendance marked at ${hour}:00 (outside normal hours 6:00-22:00)`
+                    });
+                }
+                
+                // Track locations for rapid change detection
+                if (!locationMap.has(record.student_id)) {
+                    locationMap.set(record.student_id, []);
+                }
+                locationMap.get(record.student_id).push({
+                    location: record.location,
+                    timestamp: timestamp
+                });
+                
+                // Track frequency
+                if (!frequencyMap.has(record.student_id)) {
+                    frequencyMap.set(record.student_id, 0);
+                }
+                frequencyMap.set(record.student_id, frequencyMap.get(record.student_id) + 1);
+            });
+            
+            // Rule 2: Rapid location change
+            locationMap.forEach((locations, studentId) => {
+                for (let i = 1; i < locations.length; i++) {
+                    const timeDiff = (locations[i].timestamp - locations[i-1].timestamp) / 1000 / 60; // minutes
+                    if (timeDiff < 10 && locations[i].location !== locations[i-1].location) {
+                        anomalies.push({
+                            type: "Rapid Location Change",
+                            student_id: studentId,
+                            risk_score: 40,
+                            reason: `Location changed in ${timeDiff.toFixed(0)} minutes`
+                        });
+                    }
+                }
+            });
+            
+            // Rule 3: Excessive frequency
+            frequencyMap.forEach((count, studentId) => {
+                if (count > 5) {
+                    anomalies.push({
+                        type: "Excessive Frequency",
+                        student_id: studentId,
+                        risk_score: 35,
+                        reason: `${count} attendance records in short period`
+                    });
+                }
+            });
+            
+            return anomalies;
+        }
+        
+        // Load fingerprint module
+        function loadFingerprintModule(type) {
+            const frame = document.getElementById('fingerprintFrame');
+            if (type === 'comprehensive') {
+                frame.src = 'fingerprint_auth/fingerprint_test_all_cases.html';
+            } else {
+                frame.src = 'fingerprint_auth/fingerprint_tester.html';
+            }
+        }
+        
+        // Initialize with sample data
+        window.onload = function() {
+            loadSampleAnomalies();
+        };
+    </script>
+</body>
+</html>

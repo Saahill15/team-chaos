@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Factor Attendance Verification System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.3em;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .input-panel, .result-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .panel-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .factor-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .factor-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px;
+            font-size: 1em;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .verify-button {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .verify-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .result-section.show {
+            display: block;
+        }
+        
+        .decision-box {
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+        
+        .decision-box.approved {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+        
+        .decision-box.denied {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .decision-box.warning {
+            background: linear-gradient(135deg, #f39c12, #d68910);
+            color: white;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .info-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .validation-results {
+            margin-top: 20px;
+        }
+        
+        .validation-factor {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 5px solid #ddd;
+        }
+        
+        .validation-factor.pass {
+            border-left-color: #27ae60;
+            background: #d5f4e6;
+        }
+        
+        .validation-factor.fail {
+            border-left-color: #e74c3c;
+            background: #fadbd8;
+        }
+        
+        .factor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .factor-name {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .factor-status {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .anomaly-list {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff3cd;
+            border-left: 5px solid #f39c12;
+            border-radius: 10px;
+        }
+        
+        .anomaly-title {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #d68910;
+            margin-bottom: 10px;
+        }
+        
+        .anomaly-item {
+            padding: 8px 0;
+            color: #856404;
+        }
+        
+        .quick-tests {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .quick-test-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .quick-test-card:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .quick-test-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .quick-test-desc {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Multi-Factor Attendance Verification</h1>
+            <p class="subtitle">ID Card + Face Recognition + Fingerprint</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Input Panel -->
+            <div class="input-panel">
+                <div class="panel-title">🎯 Verification Inputs</div>
+                
+                <!-- Factor 1: ID Card -->
+                <div class="factor-group">
+                    <div class="factor-title">🎓 Factor 1: ID Card (QR)</div>
+                    <div class="input-group">
+                        <label>Scanned QR Code ID:</label>
+                        <input type="text" id="qrId" placeholder="e.g., A101" value="A101">
+                    </div>
+                </div>
+                
+                <!-- Factor 2: Face Recognition -->
+                <div class="factor-group">
+                    <div class="factor-title">👤 Factor 2: Face Recognition</div>
+                    <div class="input-group">
+                        <label>Detected Face ID:</label>
+                        <input type="text" id="faceId" placeholder="e.g., A101" value="A101">
+                    </div>
+                </div>
+                
+                <!-- Factor 3: Fingerprint -->
+                <div class="factor-group">
+                    <div class="factor-title">👆 Factor 3: Fingerprint</div>
+                    <div class="input-group">
+                        <label>Fingerprint Student ID:</label>
+                        <input type="text" id="fingerprintId" placeholder="e.g., A101" value="A101">
+                    </div>
+                    <div class="input-group">
+                        <label>Fingerprint Quality:</label>
+                        <select id="fpQuality">
+                            <option value="good" selected>Good Quality (60-100)</option>
+                            <option value="poor">Poor Quality (0-59)</option>
+                        </select>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="livenessCheck" checked>
+                        <label for="livenessCheck" style="margin: 0;">Liveness Check Passed (Real Finger)</label>
+                    </div>
+                </div>
+                
+                <button class="verify-button" onclick="verifyAttendance()">
+                    🔍 Verify Attendance
+                </button>
+            </div>
+            
+            <!-- Result Panel -->
+            <div class="result-panel">
+                <div class="panel-title">📊 Verification Results</div>
+                
+                <div id="resultSection" class="result-section">
+                    <!-- Decision Box -->
+                    <div id="decisionBox" class="decision-box"></div>
+                    
+                    <!-- Info Grid -->
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <div class="info-label">Risk Score</div>
+                            <div class="info-value" id="riskScore">0</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Identity Check</div>
+                            <div class="info-value" id="identityCheck">-</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Student</div>
+                            <div class="info-value" id="studentName">-</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Account Status</div>
+                            <div class="info-value" id="accountStatus">-</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Validation Results -->
+                    <div class="validation-results" id="validationResults"></div>
+                    
+                    <!-- Anomalies -->
+                    <div id="anomalySection" style="display: none;">
+                        <div class="anomaly-list">
+                            <div class="anomaly-title">⚠️ Anomalies Detected</div>
+                            <div id="anomalyList"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="placeholderText" style="text-align: center; color: #999; padding: 50px;">
+                    Enter verification details and click "Verify Attendance" to see results
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Tests -->
+        <div style="margin-top: 30px;">
+            <div style="background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                <h2 style="color: #667eea; margin-bottom: 20px;">⚡ Quick Test Scenarios</h2>
+                <div class="quick-tests">
+                    <div class="quick-test-card" onclick="quickTest('perfect')">
+                        <div class="quick-test-title">✅ Perfect Match</div>
+                        <div class="quick-test-desc">All factors match, all validations pass</div>
+                    </div>
+                    <div class="quick-test-card" onclick="quickTest('mismatch')">
+                        <div class="quick-test-title">❌ Identity Mismatch</div>
+                        <div class="quick-test-desc">Face ID ≠ QR ID (impersonation attempt)</div>
+                    </div>
+                    <div class="quick-test-card" onclick="quickTest('suspended')">
+                        <div class="quick-test-title">⛔ Suspended Account</div>
+                        <div class="quick-test-desc">Student A108 (suspended status)</div>
+                    </div>
+                    <div class="quick-test-card" onclick="quickTest('poor_fp')">
+                        <div class="quick-test-title">⚠️ Poor Fingerprint</div>
+                        <div class="quick-test-desc">Low quality fingerprint scan</div>
+                    </div>
+                    <div class="quick-test-card" onclick="quickTest('spoof')">
+                        <div class="quick-test-title">🚫 Spoof Attempt</div>
+                        <div class="quick-test-desc">Fake fingerprint detected</div>
+                    </div>
+                    <div class="quick-test-card" onclick="quickTest('not_enrolled')">
+                        <div class="quick-test-title">❓ Not Enrolled</div>
+                        <div class="quick-test-desc">Student not in database</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="multi_factor_logic.js"></script>
+</body>
+</html>

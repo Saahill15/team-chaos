@@ -1,0 +1,229 @@
+[
+  {
+    "anomaly_id": "ANO0001",
+    "type": "proxy_attempt",
+    "severity": "critical",
+    "student_id": "STU10003",
+    "course_id": "CS303",
+    "date": "2026-01-05",
+    "description": "Low facial recognition confidence (0.57)",
+    "detected_at": "2026-01-16T14:54:13.667826",
+    "status": "pending_review"
+  },
+  {
+    "anomaly_id": "ANO0002",
+    "type": "proxy_attempt",
+    "severity": "critical",
+    "student_id": "STU10003",
+    "course_id": "CS101",
+    "date": "2026-01-02",
+    "description": "Low facial recognition confidence (0.58)",
+    "detected_at": "2026-01-16T14:54:13.667826",
+    "status": "pending_review"
+  },
+  {
+    "anomaly_id": "ANO0003",
+    "type": "proxy_attempt",
+    "severity": "critical",
+    "student_id": "STU10003",
+    "course_id": "CS202",
+    "date": "2025-12-30",
+    "description": "Low facial recognition confidence (0.67)",
+    "detected_at": "2026-01-16T14:54:13.667826",
+    "status": "pending_review"
+  },
+  {
+    "anomaly_id": "ANO0004",
+    "type": "proxy_attempt",
+    "severity": "critical",
+    "student_id": "STU10003",
+    "course_id": "CS101",
+    "date": "2025-12-15",
+    "description": "Low facial recognition confidence (0.73)",
+    "detected_at": "2026-01-16T14:54:13.667826",
+    "status": "pending_review"
+  },
+  {
+    "anomaly_id": "ANO0005",
+    "type": "proxy_attempt",
+    "severity": "critical",
+    "student_id": "STU10003",
+    "course_id": "CS202",
+    "date": "2025-12-08",
+    "description": "Low facial recognition confidence (0.59)",
+    "detected_at": "2026-01-16T14:54:13.667826",
+    "status": "pending_review"
+  },
+  {
+    "anomaly_id": "ANO0006",
+    "type": "proxy_attempt",
+    "severity": "critical",
+    "student_id": "STU10003",
+    "course_id": "CS303",
+    "date": "2025-12-08",
+    "description": "Low facial recognition confidence (0.56)",
+    "detected_at": "2026-01-16T14:54:13.667826",
+    "status": "pending_review"
+  },
+  {
+    "anomaly_id": "ANO0007",
+    "type": "proxy_attempt",
+    "severity": "critical",
+    "student_id": "STU10003",
+    "course_id": "IT202",
+    "date": "2025-11-24",
+    "description": "Low facial recognition confidence (0.61)",
+    "detected_at": "2026-01-16T14:54:13.667826",
+    "status": "pending_review"
+  },
+  {
+    "anomaly_id": "ANO0008",
+    "type": "proxy_attempt",
+    "severity": "critical",
+    "student_id": "STU10003",
+    "course_id": "CS303",
+    "date": "2025-11-21",
+    "description": "Low facial recognition confidence (0.74)",
+    "detected_at": "2026-01-16T14:54:13.667826",
+    "status": "pending_review"
+  },
+  {
+    "anomaly_id": "ANO0009",
+    "type": "proxy_attempt",
+    "severity": "critical",
+    "student_id": "STU10004",
+    "course_id": "CS101",
+    "date": "2026-01-08",
+    "description": "Low facial recognition confidence (0.66)",
+    "detected_at": "2026-01-16T14:54:13.667826",
+    "status": "pending_review"
+  },
+  {
+    "anomaly_id": "ANO0010",
+    "type": "proxy_attempt",
+    "severity": "critical",
+    "student_id": "STU10004",
+    "course_id": "IT202",
+    "date": "2025-12-15",
+    "description": "Low facial recognition confidence (0.57)",
+    "detected_at": "2026-01-16T14:54:13.667826",
+    "status": "pending_review"
+  },
+  {
+    "anomaly_id": "ANO0011",
+    "type": "sudden_drop",
+    "severity": "warning",
+    "student_id": "STU10016",
+    "description": "Attendance dropped from 94% to 61% in 2 weeks",
+    "detected_at": "2026-01-16T05:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0012",
+    "type": "sudden_drop",
+    "severity": "warning",
+    "student_id": "STU10015",
+    "description": "Attendance dropped from 85% to 57% in 2 weeks",
+    "detected_at": "2026-01-16T02:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0013",
+    "type": "sudden_drop",
+    "severity": "warning",
+    "student_id": "STU10031",
+    "description": "Attendance dropped from 90% to 64% in 2 weeks",
+    "detected_at": "2026-01-16T07:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0014",
+    "type": "sudden_drop",
+    "severity": "warning",
+    "student_id": "STU10049",
+    "description": "Attendance dropped from 92% to 61% in 2 weeks",
+    "detected_at": "2026-01-15T01:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0015",
+    "type": "sudden_drop",
+    "severity": "warning",
+    "student_id": "STU10030",
+    "description": "Attendance dropped from 92% to 66% in 2 weeks",
+    "detected_at": "2026-01-15T14:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0016",
+    "type": "late_pattern",
+    "severity": "info",
+    "student_id": "STU10038",
+    "description": "Late for 5 consecutive sessions",
+    "detected_at": "2026-01-14T14:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0017",
+    "type": "late_pattern",
+    "severity": "info",
+    "student_id": "STU10026",
+    "description": "Late for 8 consecutive sessions",
+    "detected_at": "2026-01-15T14:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0018",
+    "type": "late_pattern",
+    "severity": "info",
+    "student_id": "STU10014",
+    "description": "Late for 5 consecutive sessions",
+    "detected_at": "2026-01-15T14:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0019",
+    "type": "late_pattern",
+    "severity": "info",
+    "student_id": "STU10027",
+    "description": "Late for 7 consecutive sessions",
+    "detected_at": "2026-01-09T14:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0020",
+    "type": "late_pattern",
+    "severity": "info",
+    "student_id": "STU10021",
+    "description": "Late for 5 consecutive sessions",
+    "detected_at": "2026-01-09T14:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0021",
+    "type": "late_pattern",
+    "severity": "info",
+    "student_id": "STU10006",
+    "description": "Late for 6 consecutive sessions",
+    "detected_at": "2026-01-14T14:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0022",
+    "type": "late_pattern",
+    "severity": "info",
+    "student_id": "STU10015",
+    "description": "Late for 5 consecutive sessions",
+    "detected_at": "2026-01-15T14:54:13.667826",
+    "status": "detected"
+  },
+  {
+    "anomaly_id": "ANO0023",
+    "type": "late_pattern",
+    "severity": "info",
+    "student_id": "STU10006",
+    "description": "Late for 7 consecutive sessions",
+    "detected_at": "2026-01-11T14:54:13.667826",
+    "status": "detected"
+  }
+]
