@@ -1,0 +1,140 @@
+[
+  {
+    "student": "A102",
+    "device": "D1",
+    "anomalies": [
+      "identity_mismatch"
+    ],
+    "risk_score": 40
+  },
+  {
+    "student": "A103",
+    "device": "D2",
+    "anomalies": [
+      "biometric_failure"
+    ],
+    "risk_score": 30
+  },
+  {
+    "student": "A104",
+    "device": "D1",
+    "anomalies": [
+      "spoof_attempt"
+    ],
+    "risk_score": 30
+  },
+  {
+    "student": "A107",
+    "device": "D3",
+    "anomalies": [
+      "suspicious_retries"
+    ],
+    "risk_score": 10
+  },
+  {
+    "student": "A108",
+    "device": "D1",
+    "anomalies": [
+      "identity_mismatch",
+      "biometric_failure",
+      "spoof_attempt"
+    ],
+    "risk_score": 100
+  },
+  {
+    "student": "A109",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  },
+  {
+    "student": "A110",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  },
+  {
+    "student": "A111",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  },
+  {
+    "student": "A112",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  },
+  {
+    "student": "A113",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  },
+  {
+    "student": "A114",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  },
+  {
+    "student": "A115",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  },
+  {
+    "student": "A116",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  },
+  {
+    "student": "A117",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  },
+  {
+    "student": "A118",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  },
+  {
+    "student": "A119",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  },
+  {
+    "student": "A120",
+    "device": "D4",
+    "anomalies": [
+      "device_overload"
+    ],
+    "risk_score": 20
+  }
+]

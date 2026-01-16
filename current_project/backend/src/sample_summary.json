@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-01-16T14:54:13.675859",
+  "total_students": 50,
+  "total_courses": 7,
+  "total_attendance_records": 4427,
+  "total_anomalies": 23,
+  "date_range": {
+    "start": "2025-11-17",
+    "end": "2026-01-16"
+  },
+  "statistics": {
+    "avg_attendance": 71.81,
+    "students_below_threshold": 3,
+    "critical_anomalies": 10
+  }
+}

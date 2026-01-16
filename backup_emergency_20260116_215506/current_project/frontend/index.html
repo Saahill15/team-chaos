@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESS - Team Chaos Attendance System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>🎓 TESS</h1>
+                <span class="brand-subtitle">Team Chaos Attendance System</span>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="nav-link active">🏠 Dashboard</a>
+                <a href="/analytics" class="nav-link">📊 Analytics</a>
+                <a href="#" class="nav-link">👤 Profile</a>
+                <a href="#" class="nav-link">⚙️ Settings</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Header -->
+        <div class="page-header">
+            <div>
+                <h2>Welcome, Student! 👋</h2>
+                <p class="subtitle">Mark your attendance and view your records</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openAttendanceModal()">
+                    ✓ Mark Attendance
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Stats - Integrated with Analytics API -->
+        <div class="stats-grid">
+            <div class="stat-card stat-card-blue">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <h3>Today's Attendance</h3>
+                    <p class="stat-value" id="todayAttendance">
+                        <span class="loading-spinner">⏳</span>
+                    </p>
+                    <p class="stat-change">Updated just now</p>
+                </div>
+            </div>
+
+            <div class="stat-card stat-card-green">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3>Your Attendance</h3>
+                    <p class="stat-value" id="yourAttendance">
+                        <span class="loading-spinner">⏳</span>
+                    </p>
+                    <p class="stat-change" id="yourAttendanceStatus">Loading...</p>
+                </div>
+            </div>
+
+            <div class="stat-card stat-card-orange">
+                <div class="stat-icon">📚</div>
+                <div class="stat-info">
+                    <h3>Active Courses</h3>
+                    <p class="stat-value" id="activeCourses">
+                        <span class="loading-spinner">⏳</span>
+                    </p>
+                    <p class="stat-change">This semester</p>
+                </div>
+            </div>
+
+            <div class="stat-card stat-card-red">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-info">
+                    <h3>Alerts</h3>
+                    <p class="stat-value" id="alertCount">
+                        <span class="loading-spinner">⏳</span>
+                    </p>
+                    <p class="stat-change" id="alertStatus">Checking...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="two-column-layout">
+            <!-- Left Column: Attendance Marking -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>📸 Mark Attendance</h3>
+                    <span class="badge badge-success">Active</span>
+                </div>
+                <div class="card-body">
+                    <div class="attendance-section">
+                        <div class="verification-options">
+                            <button class="verification-btn" onclick="selectVerification('face')">
+                                <span class="verification-icon">📷</span>
+                                <span class="verification-label">Face Recognition</span>
+                                <span class="badge badge-primary">Recommended</span>
+                            </button>
+                            <button class="verification-btn" onclick="selectVerification('fingerprint')">
+                                <span class="verification-icon">👆</span>
+                                <span class="verification-label">Fingerprint</span>
+                            </button>
+                            <button class="verification-btn" onclick="selectVerification('idcard')">
+                                <span class="verification-icon">🪪</span>
+                                <span class="verification-label">ID Card</span>
+                            </button>
+                        </div>
+
+                        <div class="verification-area" id="verificationArea" style="display: none;">
+                            <div class="verification-preview">
+                                <p>Select a verification method above</p>
+                            </div>
+                        </div>
+
+                        <div class="course-selection">
+                            <label for="courseSelect">Select Course:</label>
+                            <select id="courseSelect" class="form-select">
+                                <option value="">-- Select Course --</option>
+                                <option value="CS101">CS101 - Data Structures</option>
+                                <option value="CS102">CS102 - Algorithms</option>
+                                <option value="CS201">CS201 - Database Systems</option>
+                                <option value="CS202">CS202 - Operating Systems</option>
+                                <option value="MATH201">MATH201 - Linear Algebra</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-success btn-block" onclick="submitAttendance()">
+                            ✓ Submit Attendance
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Recent Activity & Alerts -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>🔔 Recent Alerts & Activity</h3>
+                    <a href="/analytics" class="card-link">View All →</a>
+                </div>
+                <div class="card-body">
+                    <div id="alertsList" class="alerts-list">
+                        <div class="alert-item loading">
+                            <span class="loading-spinner">⏳</span> Loading alerts...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Records Table -->
+        <div class="card">
+            <div class="card-header">
+                <h3>📋 Your Recent Attendance Records</h3>
+                <div class="card-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="refreshRecords()">
+                        🔄 Refresh
+                    </button>
+                    <a href="/analytics" class="btn btn-primary btn-sm">
+                        📊 View Analytics
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="data-table" id="attendanceTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Course</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Method</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <span class="loading-spinner">⏳</span> Loading records...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Link to Analytics Dashboard -->
+        <div class="analytics-cta">
+            <div class="cta-content">
+                <h3>📊 Detailed Analytics Available</h3>
+                <p>View comprehensive attendance statistics, trends, and reports</p>
+            </div>
+            <a href="/analytics" class="btn btn-primary btn-lg">
+                Open Analytics Dashboard →
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Team Chaos - TESS Attendance System | Person 4 (Frontend) + Person 5 (Analytics)</p>
+    </footer>
+
+    <!-- Attendance Modal -->
+    <div id="attendanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✓ Mark Attendance</h3>
+                <button class="modal-close" onclick="closeAttendanceModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Quick attendance marking will be available here...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src=\"js/config.js\"></script>`n    <script src=\"js/script.js\"></script>
+</body>
+</html>
+

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESS - Basic Test Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .status-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .status-card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-online { background-color: #10b981; }
+        .status-offline { background-color: #ef4444; }
+        .status-unknown { background-color: #f59e0b; }
+        .module-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .module-item {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .module-item.loaded {
+            border-left-color: #10b981;
+        }
+        .module-item.missing {
+            border-left-color: #ef4444;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .test-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .test-section h3 {
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+        .result-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success { color: #10b981; font-weight: bold; }
+        .error { color: #ef4444; font-weight: bold; }
+        .info { color: #3b82f6; font-weight: bold; }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .quick-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .alert-warning {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+        }
+        .alert-info {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+            color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 TESS - Basic Test Dashboard</h1>
+
+        <div class="status-card">
+            <h2>System Status</h2>
+            <div class="alert alert-info">
+                <strong>Instructions:</strong> Make sure the Flask server is running first!<br>
+                Run: <code>python app.py</code> or <code>.\run.ps1</code>
+            </div>
+            <div id="serverStatus">
+                <span class="status-indicator status-unknown"></span>
+                Checking server connection...
+            </div>
+            <button onclick="checkHealth()" style="margin-top: 15px;">🔄 Refresh Status</button>
+        </div>
+
+        <div class="status-card">
+            <h2>Team Modules Status</h2>
+            <div id="moduleStatus" class="module-list">
+                <div class="module-item">Loading...</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Quick API Tests</h3>
+            
+            <div style="margin-bottom: 20px;">
+                <h4>Test Multi-Factor Verification</h4>
+                <input type="text" id="studentId" placeholder="Student ID (e.g., STU001)" value="STU001">
+                <input type="text" id="idCard" placeholder="ID Card Number (e.g., ID123456)" value="ID123456">
+                <input type="text" id="fingerprint" placeholder="Fingerprint ID (e.g., FP789012)" value="FP789012">
+                <button onclick="testMultiFactor()">✅ Test Verification</button>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <h4>Test ID Card Validation</h4>
+                <input type="text" id="testIdCard" placeholder="ID Card Number" value="ID123456">
+                <button onclick="testIdCard()">🪪 Validate ID Card</button>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <h4>Test Fingerprint Validation</h4>
+                <input type="text" id="testFingerprint" placeholder="Fingerprint Data" value="FP789012">
+                <button onclick="testFingerprint()">👆 Validate Fingerprint</button>
+            </div>
+
+            <div id="testResults" class="result-box" style="display: none;"></div>
+        </div>
+
+        <div class="quick-links">
+            <button onclick="window.location.href='http://localhost:5000'">🏠 Main Portal</button>
+            <button onclick="window.location.href='http://localhost:5000/student'">👨‍🎓 Student Portal</button>
+            <button onclick="window.location.href='http://localhost:5000/faculty'">👨‍🏫 Faculty Portal</button>
+            <button onclick="window.location.href='http://localhost:5000/analytics'">📊 Analytics</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        let serverOnline = false;
+
+        // Check server health on load
+        window.addEventListener('DOMContentLoaded', () => {
+            checkHealth();
+        });
+
+        async function checkHealth() {
+            const statusDiv = document.getElementById('serverStatus');
+            const moduleDiv = document.getElementById('moduleStatus');
+            
+            try {
+                statusDiv.innerHTML = '<span class="status-indicator status-unknown"></span>Connecting...';
+                
+                const response = await fetch(`${API_BASE}/api/health`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (!response.ok) throw new Error('Server returned error');
+                
+                const data = await response.json();
+                serverOnline = true;
+                
+                // Update server status
+                statusDiv.innerHTML = `
+                    <span class="status-indicator status-online"></span>
+                    <span class="success">Server Online</span> - Port ${data.port || 5000}
+                `;
+                
+                // Update module status
+                if (data.modules) {
+                    let moduleHTML = '';
+                    for (const [key, value] of Object.entries(data.modules)) {
+                        const loaded = value === 'loaded' || value === true;
+                        moduleHTML += `
+                            <div class="module-item ${loaded ? 'loaded' : 'missing'}">
+                                <strong>${formatModuleName(key)}</strong><br>
+                                <small>${loaded ? '✅ Loaded' : '❌ Not Found'}</small>
+                            </div>
+                        `;
+                    }
+                    moduleDiv.innerHTML = moduleHTML;
+                } else {
+                    moduleDiv.innerHTML = '<div class="module-item">No module info available</div>';
+                }
+                
+            } catch (error) {
+                serverOnline = false;
+                statusDiv.innerHTML = `
+                    <span class="status-indicator status-offline"></span>
+                    <span class="error">Server Offline</span>
+                `;
+                moduleDiv.innerHTML = `
+                    <div class="alert alert-warning">
+                        ⚠️ Cannot connect to server. Please start the Flask server first:<br>
+                        <code>python app.py</code> or <code>.\\run.ps1</code>
+                    </div>
+                `;
+            }
+        }
+
+        function formatModuleName(key) {
+            const names = {
+                'facial_recognition': 'Person 1 - Facial Recognition (Sahil)',
+                'database': 'Person 2 - Database',
+                'routes': 'Person 2 - API Routes',
+                'multi_factor': 'Person 3 - Multi-Factor Auth',
+                'fingerprint': 'Person 3 - Fingerprint Auth',
+                'id_card': 'Person 3 - ID Card Validator',
+                'analytics': 'Person 5 - Analytics Engine'
+            };
+            return names[key] || key.replace(/_/g, ' ').toUpperCase();
+        }
+
+        async function testMultiFactor() {
+            const studentId = document.getElementById('studentId').value;
+            const idCard = document.getElementById('idCard').value;
+            const fingerprint = document.getElementById('fingerprint').value;
+            
+            showResult('Testing multi-factor verification...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/verify-attendance`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_id: studentId,
+                        id_card: idCard,
+                        fingerprint: fingerprint
+                    })
+                });
+                
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testIdCard() {
+            const idCard = document.getElementById('testIdCard').value;
+            showResult('Testing ID card validation...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/validate-idcard`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_card: idCard })
+                });
+                
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testFingerprint() {
+            const fingerprint = document.getElementById('testFingerprint').value;
+            showResult('Testing fingerprint validation...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/validate-fingerprint`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fingerprint: fingerprint })
+                });
+                
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        function showResult(message, type) {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.style.display = 'block';
+            resultsDiv.className = `result-box ${type}`;
+            resultsDiv.textContent = message;
+        }
+    </script>
+</body>
+</html>

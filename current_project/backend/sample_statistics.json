@@ -1,0 +1,202 @@
+[
+  {
+    "student_id": "STU10000",
+    "total_classes": 83,
+    "present": 44,
+    "absent": 39,
+    "late": 8,
+    "attendance_percentage": 53.01,
+    "courses": {
+      "MATH301": {
+        "total": 10,
+        "present": 3,
+        "absent": 7,
+        "percentage": 30.0
+      },
+      "CS101": {
+        "total": 14,
+        "present": 7,
+        "absent": 7,
+        "percentage": 50.0
+      },
+      "CS303": {
+        "total": 17,
+        "present": 10,
+        "absent": 7,
+        "percentage": 58.82352941176471
+      },
+      "IT202": {
+        "total": 16,
+        "present": 9,
+        "absent": 7,
+        "percentage": 56.25
+      },
+      "IT101": {
+        "total": 11,
+        "present": 8,
+        "absent": 3,
+        "percentage": 72.72727272727273
+      },
+      "CS202": {
+        "total": 15,
+        "present": 7,
+        "absent": 8,
+        "percentage": 46.666666666666664
+      }
+    }
+  },
+  {
+    "student_id": "STU10001",
+    "total_classes": 81,
+    "present": 69,
+    "absent": 12,
+    "late": 13,
+    "attendance_percentage": 85.19,
+    "courses": {
+      "MATH301": {
+        "total": 19,
+        "present": 15,
+        "absent": 4,
+        "percentage": 78.94736842105263
+      },
+      "IT101": {
+        "total": 21,
+        "present": 20,
+        "absent": 1,
+        "percentage": 95.23809523809523
+      },
+      "CS101": {
+        "total": 13,
+        "present": 10,
+        "absent": 3,
+        "percentage": 76.92307692307693
+      },
+      "CS303": {
+        "total": 28,
+        "present": 24,
+        "absent": 4,
+        "percentage": 85.71428571428571
+      }
+    }
+  },
+  {
+    "student_id": "STU10002",
+    "total_classes": 77,
+    "present": 62,
+    "absent": 15,
+    "late": 12,
+    "attendance_percentage": 80.52,
+    "courses": {
+      "CS303": {
+        "total": 12,
+        "present": 11,
+        "absent": 1,
+        "percentage": 91.66666666666666
+      },
+      "CS202": {
+        "total": 11,
+        "present": 8,
+        "absent": 3,
+        "percentage": 72.72727272727273
+      },
+      "ENG101": {
+        "total": 11,
+        "present": 9,
+        "absent": 2,
+        "percentage": 81.81818181818183
+      },
+      "IT202": {
+        "total": 15,
+        "present": 14,
+        "absent": 1,
+        "percentage": 93.33333333333333
+      },
+      "CS101": {
+        "total": 13,
+        "present": 10,
+        "absent": 3,
+        "percentage": 76.92307692307693
+      },
+      "MATH301": {
+        "total": 15,
+        "present": 10,
+        "absent": 5,
+        "percentage": 66.66666666666666
+      }
+    }
+  },
+  {
+    "student_id": "STU10003",
+    "total_classes": 87,
+    "present": 71,
+    "absent": 16,
+    "late": 12,
+    "attendance_percentage": 81.61,
+    "courses": {
+      "ENG101": {
+        "total": 22,
+        "present": 19,
+        "absent": 3,
+        "percentage": 86.36363636363636
+      },
+      "MATH301": {
+        "total": 23,
+        "present": 17,
+        "absent": 6,
+        "percentage": 73.91304347826086
+      },
+      "IT101": {
+        "total": 18,
+        "present": 15,
+        "absent": 3,
+        "percentage": 83.33333333333334
+      },
+      "CS202": {
+        "total": 24,
+        "present": 20,
+        "absent": 4,
+        "percentage": 83.33333333333334
+      }
+    }
+  },
+  {
+    "student_id": "STU10004",
+    "total_classes": 88,
+    "present": 57,
+    "absent": 31,
+    "late": 14,
+    "attendance_percentage": 64.77,
+    "courses": {
+      "IT101": {
+        "total": 19,
+        "present": 12,
+        "absent": 7,
+        "percentage": 63.1578947368421
+      },
+      "IT202": {
+        "total": 23,
+        "present": 14,
+        "absent": 9,
+        "percentage": 60.86956521739131
+      },
+      "CS303": {
+        "total": 16,
+        "present": 7,
+        "absent": 9,
+        "percentage": 43.75
+      },
+      "ENG101": {
+        "total": 15,
+        "present": 11,
+        "absent": 4,
+        "percentage": 73.33333333333333
+      },
+      "CS202": {
+        "total": 15,
+        "present": 13,
+        "absent": 2,
+        "percentage": 86.66666666666667
+      }
+    }
+  }
+]

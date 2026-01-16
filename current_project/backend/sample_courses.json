@@ -1,0 +1,372 @@
+[
+  {
+    "course_id": "CS101",
+    "course_name": "Introduction to Programming",
+    "department": "Computer Science",
+    "credits": 4,
+    "year": 1,
+    "semester": "Fall",
+    "faculty_id": "FAC001",
+    "faculty_name": "Dr. Rajesh Kumar",
+    "schedule": [
+      {"day": "Monday", "start_time": "09:00", "end_time": "10:30", "room": "Lab-A-101"},
+      {"day": "Wednesday", "start_time": "09:00", "end_time": "10:30", "room": "Lab-A-101"},
+      {"day": "Friday", "start_time": "09:00", "end_time": "10:30", "room": "Lab-A-101"}
+    ],
+    "total_students": 45,
+    "status": "active"
+  },
+  {
+    "course_id": "CS202",
+    "course_name": "Data Structures",
+    "department": "Computer Science",
+    "credits": 4,
+    "year": 2,
+    "semester": "Spring",
+    "faculty_id": "FAC002",
+    "faculty_name": "Dr. Priya Sharma",
+    "schedule": [
+      {"day": "Tuesday", "start_time": "10:30", "end_time": "12:00", "room": "Room-A-201"},
+      {"day": "Thursday", "start_time": "10:30", "end_time": "12:00", "room": "Room-A-201"}
+    ],
+    "total_students": 42,
+    "status": "active"
+  },
+  {
+    "course_id": "CS303",
+    "course_name": "Machine Learning",
+    "department": "Computer Science",
+    "credits": 3,
+    "year": 3,
+    "semester": "Fall",
+    "faculty_id": "FAC008",
+    "faculty_name": "Dr. Kavita Nair",
+    "schedule": [
+      {"day": "Monday", "start_time": "14:00", "end_time": "15:30", "room": "Room-A-301"},
+      {"day": "Wednesday", "start_time": "14:00", "end_time": "15:30", "room": "Room-A-301"}
+    ],
+    "total_students": 38,
+    "status": "active"
+  },
+  {
+    "course_id": "CS304",
+    "course_name": "Computer Networks",
+    "department": "Computer Science",
+    "credits": 3,
+    "year": 3,
+    "semester": "Spring",
+    "faculty_id": "FAC017",
+    "faculty_name": "Prof. Manish Tiwari",
+    "schedule": [
+      {"day": "Tuesday", "start_time": "14:00", "end_time": "15:30", "room": "Room-A-302"},
+      {"day": "Thursday", "start_time": "14:00", "end_time": "15:30", "room": "Room-A-302"}
+    ],
+    "total_students": 40,
+    "status": "active"
+  },
+  {
+    "course_id": "CS305",
+    "course_name": "Cybersecurity Fundamentals",
+    "department": "Computer Science",
+    "credits": 3,
+    "year": 3,
+    "semester": "Fall",
+    "faculty_id": "FAC005",
+    "faculty_name": "Prof. Vikram Singh",
+    "schedule": [
+      {"day": "Monday", "start_time": "11:00", "end_time": "12:30", "room": "Room-A-303"},
+      {"day": "Friday", "start_time": "11:00", "end_time": "12:30", "room": "Room-A-303"}
+    ],
+    "total_students": 35,
+    "status": "active"
+  },
+  {
+    "course_id": "CS401",
+    "course_name": "Artificial Intelligence",
+    "department": "Computer Science",
+    "credits": 4,
+    "year": 4,
+    "semester": "Fall",
+    "faculty_id": "FAC001",
+    "faculty_name": "Dr. Rajesh Kumar",
+    "schedule": [
+      {"day": "Tuesday", "start_time": "09:00", "end_time": "10:30", "room": "Room-A-401"},
+      {"day": "Thursday", "start_time": "09:00", "end_time": "10:30", "room": "Room-A-401"}
+    ],
+    "total_students": 32,
+    "status": "active"
+  },
+  {
+    "course_id": "CS402",
+    "course_name": "Advanced Cybersecurity",
+    "department": "Computer Science",
+    "credits": 3,
+    "year": 4,
+    "semester": "Spring",
+    "faculty_id": "FAC005",
+    "faculty_name": "Prof. Vikram Singh",
+    "schedule": [
+      {"day": "Wednesday", "start_time": "11:00", "end_time": "12:30", "room": "Room-A-402"},
+      {"day": "Friday", "start_time": "14:00", "end_time": "15:30", "room": "Room-A-402"}
+    ],
+    "total_students": 28,
+    "status": "active"
+  },
+  {
+    "course_id": "CS404",
+    "course_name": "Deep Learning",
+    "department": "Computer Science",
+    "credits": 3,
+    "year": 4,
+    "semester": "Spring",
+    "faculty_id": "FAC008",
+    "faculty_name": "Dr. Kavita Nair",
+    "schedule": [
+      {"day": "Monday", "start_time": "15:30", "end_time": "17:00", "room": "Lab-A-401"},
+      {"day": "Wednesday", "start_time": "15:30", "end_time": "17:00", "room": "Lab-A-401"}
+    ],
+    "total_students": 30,
+    "status": "active"
+  },
+  {
+    "course_id": "IT101",
+    "course_name": "Web Technologies",
+    "department": "Information Technology",
+    "credits": 4,
+    "year": 1,
+    "semester": "Fall",
+    "faculty_id": "FAC003",
+    "faculty_name": "Prof. Amit Patel",
+    "schedule": [
+      {"day": "Monday", "start_time": "09:00", "end_time": "10:30", "room": "Lab-B-101"},
+      {"day": "Wednesday", "start_time": "09:00", "end_time": "10:30", "room": "Lab-B-101"},
+      {"day": "Friday", "start_time": "09:00", "end_time": "10:30", "room": "Lab-B-101"}
+    ],
+    "total_students": 48,
+    "status": "active"
+  },
+  {
+    "course_id": "IT202",
+    "course_name": "Database Management",
+    "department": "Information Technology",
+    "credits": 4,
+    "year": 2,
+    "semester": "Spring",
+    "faculty_id": "FAC010",
+    "faculty_name": "Dr. Meera Reddy",
+    "schedule": [
+      {"day": "Tuesday", "start_time": "10:30", "end_time": "12:00", "room": "Lab-B-201"},
+      {"day": "Thursday", "start_time": "10:30", "end_time": "12:00", "room": "Lab-B-201"}
+    ],
+    "total_students": 44,
+    "status": "active"
+  },
+  {
+    "course_id": "IT303",
+    "course_name": "Cloud Computing",
+    "department": "Information Technology",
+    "credits": 3,
+    "year": 3,
+    "semester": "Fall",
+    "faculty_id": "FAC009",
+    "faculty_name": "Prof. Rahul Khanna",
+    "schedule": [
+      {"day": "Monday", "start_time": "14:00", "end_time": "15:30", "room": "Room-B-301"},
+      {"day": "Wednesday", "start_time": "14:00", "end_time": "15:30", "room": "Room-B-301"}
+    ],
+    "total_students": 36,
+    "status": "active"
+  },
+  {
+    "course_id": "IT401",
+    "course_name": "Advanced Cloud Architecture",
+    "department": "Information Technology",
+    "credits": 3,
+    "year": 4,
+    "semester": "Fall",
+    "faculty_id": "FAC009",
+    "faculty_name": "Prof. Rahul Khanna",
+    "schedule": [
+      {"day": "Tuesday", "start_time": "14:00", "end_time": "15:30", "room": "Room-B-401"},
+      {"day": "Thursday", "start_time": "14:00", "end_time": "15:30", "room": "Room-B-401"}
+    ],
+    "total_students": 29,
+    "status": "active"
+  },
+  {
+    "course_id": "IT402",
+    "course_name": "Network Security",
+    "department": "Information Technology",
+    "credits": 3,
+    "year": 4,
+    "semester": "Spring",
+    "faculty_id": "FAC010",
+    "faculty_name": "Dr. Meera Reddy",
+    "schedule": [
+      {"day": "Monday", "start_time": "11:00", "end_time": "12:30", "room": "Room-B-402"},
+      {"day": "Friday", "start_time": "11:00", "end_time": "12:30", "room": "Room-B-402"}
+    ],
+    "total_students": 31,
+    "status": "active"
+  },
+  {
+    "course_id": "MATH301",
+    "course_name": "Applied Mathematics",
+    "department": "Mathematics",
+    "credits": 3,
+    "year": 3,
+    "semester": "Fall",
+    "faculty_id": "FAC004",
+    "faculty_name": "Dr. Sneha Verma",
+    "schedule": [
+      {"day": "Tuesday", "start_time": "09:00", "end_time": "10:30", "room": "Room-C-301"},
+      {"day": "Thursday", "start_time": "09:00", "end_time": "10:30", "room": "Room-C-301"}
+    ],
+    "total_students": 52,
+    "status": "active"
+  },
+  {
+    "course_id": "MATH302",
+    "course_name": "Discrete Mathematics",
+    "department": "Mathematics",
+    "credits": 3,
+    "year": 3,
+    "semester": "Spring",
+    "faculty_id": "FAC019",
+    "faculty_name": "Prof. Ashok Kumar",
+    "schedule": [
+      {"day": "Monday", "start_time": "10:30", "end_time": "12:00", "room": "Room-C-302"},
+      {"day": "Wednesday", "start_time": "10:30", "end_time": "12:00", "room": "Room-C-302"}
+    ],
+    "total_students": 48,
+    "status": "active"
+  },
+  {
+    "course_id": "MATH401",
+    "course_name": "Statistics & Probability",
+    "department": "Mathematics",
+    "credits": 3,
+    "year": 4,
+    "semester": "Spring",
+    "faculty_id": "FAC012",
+    "faculty_name": "Dr. Divya Iyer",
+    "schedule": [
+      {"day": "Tuesday", "start_time": "14:00", "end_time": "15:30", "room": "Room-C-401"},
+      {"day": "Thursday", "start_time": "14:00", "end_time": "15:30", "room": "Room-C-401"}
+    ],
+    "total_students": 45,
+    "status": "active"
+  },
+  {
+    "course_id": "EC201",
+    "course_name": "Digital Electronics",
+    "department": "Electronics",
+    "credits": 4,
+    "year": 2,
+    "semester": "Fall",
+    "faculty_id": "FAC006",
+    "faculty_name": "Dr. Anjali Gupta",
+    "schedule": [
+      {"day": "Monday", "start_time": "10:30", "end_time": "12:00", "room": "Lab-D-201"},
+      {"day": "Wednesday", "start_time": "10:30", "end_time": "12:00", "room": "Lab-D-201"}
+    ],
+    "total_students": 40,
+    "status": "active"
+  },
+  {
+    "course_id": "EC301",
+    "course_name": "Microprocessors",
+    "department": "Electronics",
+    "credits": 3,
+    "year": 3,
+    "semester": "Fall",
+    "faculty_id": "FAC018",
+    "faculty_name": "Dr. Ritu Sinha",
+    "schedule": [
+      {"day": "Tuesday", "start_time": "11:00", "end_time": "12:30", "room": "Lab-D-301"},
+      {"day": "Thursday", "start_time": "11:00", "end_time": "12:30", "room": "Lab-D-301"}
+    ],
+    "total_students": 38,
+    "status": "active"
+  },
+  {
+    "course_id": "EC401",
+    "course_name": "Signal Processing",
+    "department": "Electronics",
+    "credits": 3,
+    "year": 4,
+    "semester": "Fall",
+    "faculty_id": "FAC013",
+    "faculty_name": "Prof. Kiran Joshi",
+    "schedule": [
+      {"day": "Monday", "start_time": "14:00", "end_time": "15:30", "room": "Room-D-401"},
+      {"day": "Friday", "start_time": "14:00", "end_time": "15:30", "room": "Room-D-401"}
+    ],
+    "total_students": 34,
+    "status": "active"
+  },
+  {
+    "course_id": "EC402",
+    "course_name": "Communication Systems",
+    "department": "Electronics",
+    "credits": 3,
+    "year": 4,
+    "semester": "Spring",
+    "faculty_id": "FAC020",
+    "faculty_name": "Dr. Geeta Rao",
+    "schedule": [
+      {"day": "Wednesday", "start_time": "11:00", "end_time": "12:30", "room": "Room-D-402"},
+      {"day": "Friday", "start_time": "11:00", "end_time": "12:30", "room": "Room-D-402"}
+    ],
+    "total_students": 36,
+    "status": "active"
+  },
+  {
+    "course_id": "ME201",
+    "course_name": "Thermodynamics",
+    "department": "Mechanical Engineering",
+    "credits": 4,
+    "year": 2,
+    "semester": "Spring",
+    "faculty_id": "FAC007",
+    "faculty_name": "Prof. Sanjay Mehta",
+    "schedule": [
+      {"day": "Tuesday", "start_time": "09:00", "end_time": "10:30", "room": "Room-E-201"},
+      {"day": "Thursday", "start_time": "09:00", "end_time": "10:30", "room": "Room-E-201"}
+    ],
+    "total_students": 42,
+    "status": "active"
+  },
+  {
+    "course_id": "ME301",
+    "course_name": "Heat Transfer",
+    "department": "Mechanical Engineering",
+    "credits": 3,
+    "year": 3,
+    "semester": "Fall",
+    "faculty_id": "FAC007",
+    "faculty_name": "Prof. Sanjay Mehta",
+    "schedule": [
+      {"day": "Monday", "start_time": "11:00", "end_time": "12:30", "room": "Room-E-301"},
+      {"day": "Wednesday", "start_time": "11:00", "end_time": "12:30", "room": "Room-E-301"}
+    ],
+    "total_students": 39,
+    "status": "active"
+  },
+  {
+    "course_id": "ME401",
+    "course_name": "Fluid Mechanics",
+    "department": "Mechanical Engineering",
+    "credits": 3,
+    "year": 4,
+    "semester": "Spring",
+    "faculty_id": "FAC015",
+    "faculty_name": "Prof. Suresh Babu",
+    "schedule": [
+      {"day": "Tuesday", "start_time": "14:00", "end_time": "15:30", "room": "Room-E-401"},
+      {"day": "Thursday", "start_time": "14:00", "end_time": "15:30", "room": "Room-E-401"}
+    ],
+    "total_students": 37,
+    "status": "active"
+  }
+]

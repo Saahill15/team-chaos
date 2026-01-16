@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Portal - TESS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="logo-icon">🎓</span>
+                <span>TESS - Faculty Portal</span>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="#" class="nav-link active" onclick="showOverview()">Overview</a>
+                <a href="#" class="nav-link" onclick="showStudentList()">Students</a>
+                <a href="#" class="nav-link" onclick="showAnalytics()">Analytics</a>
+                <a href="#" class="nav-link" onclick="showReports()">Reports</a>
+                <button class="btn btn-small" onclick="window.location.href='index.html'">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Overview Section -->
+        <div class="overview-section" id="overviewSection">
+            <div class="section-header">
+                <h2>📊 Attendance Overview</h2>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="refreshData()">🔄 Refresh</button>
+                    <button class="btn btn-secondary" onclick="exportData()">📥 Export</button>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-details">
+                        <h3 id="totalStudents">-</h3>
+                        <p>Total Students</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-details">
+                        <h3 id="todayPresent">-</h3>
+                        <p>Present Today</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-details">
+                        <h3 id="anomaliesDetected">-</h3>
+                        <p>Anomalies Detected</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-details">
+                        <h3 id="attendanceRate">-</h3>
+                        <p>Attendance Rate</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="activity-section">
+                <h3>🕒 Recent Attendance Records</h3>
+                <div class="activity-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Status</th>
+                                <th>Risk Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentActivityTable">
+                            <tr>
+                                <td colspan="6" class="loading-cell">Loading recent activity...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Anomalies Alert -->
+            <div class="anomalies-section" id="anomaliesAlert" style="display:none;">
+                <h3>⚠️ Anomaly Alerts</h3>
+                <div id="anomaliesList" class="anomalies-list"></div>
+            </div>
+        </div>
+
+        <!-- Student List Section -->
+        <div class="students-section" id="studentsSection" style="display:none;">
+            <div class="section-header">
+                <h2>👥 Student Directory</h2>
+                <div class="search-box">
+                    <input type="text" id="studentSearch" placeholder="Search students..." class="form-input">
+                    <button class="btn btn-primary" onclick="searchStudents()">Search</button>
+                </div>
+            </div>
+
+            <div class="students-grid" id="studentsGrid">
+                <p class="loading-text">Loading students...</p>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="analytics-section" id="analyticsSection" style="display:none;">
+            <div class="section-header">
+                <h2>📈 Analytics Dashboard</h2>
+                <p class="subtitle">Powered by Person 5's Analytics Engine</p>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="chart-card">
+                    <h3>Attendance Trends</h3>
+                    <div class="chart-placeholder">
+                        <canvas id="attendanceChart"></canvas>
+                        <p class="chart-message">📊 Chart will be integrated with analytics module</p>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Anomaly Detection Patterns</h3>
+                    <div class="chart-placeholder">
+                        <canvas id="anomalyChart"></canvas>
+                        <p class="chart-message">🔍 Real-time anomaly visualization</p>
+                    </div>
+                </div>
+
+                <div class="chart-card full-width">
+                    <h3>Risk Score Distribution</h3>
+                    <div class="chart-placeholder">
+                        <canvas id="riskChart"></canvas>
+                        <p class="chart-message">⚠️ Risk analysis and patterns</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="insights-section">
+                <h3>💡 Key Insights</h3>
+                <div class="insights-grid" id="insightsGrid">
+                    <div class="insight-card">
+                        <span class="insight-icon">📅</span>
+                        <h4>Peak Attendance Hours</h4>
+                        <p>Most students mark attendance between 9:00 AM - 10:00 AM</p>
+                    </div>
+                    <div class="insight-card">
+                        <span class="insight-icon">🎯</span>
+                        <h4>Average Success Rate</h4>
+                        <p>96.5% of students successfully complete multi-factor auth</p>
+                    </div>
+                    <div class="insight-card">
+                        <span class="insight-icon">⚡</span>
+                        <h4>Verification Speed</h4>
+                        <p>Average verification time: 45 seconds</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div class="reports-section" id="reportsSection" style="display:none;">
+            <div class="section-header">
+                <h2>📄 Attendance Reports</h2>
+                <button class="btn btn-primary" onclick="generateReport()">Generate New Report</button>
+            </div>
+
+            <div class="report-filters">
+                <div class="filter-group">
+                    <label>Report Type:</label>
+                    <select id="reportType" class="form-input">
+                        <option value="daily">Daily Report</option>
+                        <option value="weekly">Weekly Summary</option>
+                        <option value="monthly">Monthly Report</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>From Date:</label>
+                    <input type="date" id="fromDate" class="form-input">
+                </div>
+                <div class="filter-group">
+                    <label>To Date:</label>
+                    <input type="date" id="toDate" class="form-input">
+                </div>
+                <button class="btn btn-success" onclick="generateCustomReport()">Generate</button>
+            </div>
+
+            <div class="report-preview" id="reportPreview">
+                <h3>Report Preview</h3>
+                <div class="report-content">
+                    <p class="no-data">No report generated yet. Select options and click Generate.</p>
+                </div>
+            </div>
+
+            <div class="export-options">
+                <button class="btn btn-secondary" onclick="exportPDF()">📄 Export as PDF</button>
+                <button class="btn btn-secondary" onclick="exportExcel()">📊 Export as Excel</button>
+                <button class="btn btn-secondary" onclick="exportCSV()">📋 Export as CSV</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="api-client.js"></script>
+    <script src="js/faculty.js"></script>
+</body>
+</html>

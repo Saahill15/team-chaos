@@ -1,0 +1,186 @@
+[
+  {
+    "student": "A101",
+    "face_id": "A101",
+    "qr": "A101",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D1"
+  },
+  {
+    "student": "A102",
+    "face_id": "A105",
+    "qr": "A102",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D1"
+  },
+  {
+    "student": "A103",
+    "face_id": "A103",
+    "qr": "A103",
+    "fingerprint": "fail",
+    "liveness": true,
+    "device": "D2"
+  },
+  {
+    "student": "A104",
+    "face_id": "A104",
+    "qr": "A104",
+    "fingerprint": "pass",
+    "liveness": false,
+    "device": "D1"
+  },
+  {
+    "student": "A105",
+    "face_id": "A105",
+    "qr": "A105",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D3"
+  },
+  {
+    "student": "A106",
+    "face_id": "A106",
+    "qr": "A106",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D3"
+  },
+  {
+    "student": "A107",
+    "face_id": "A107",
+    "qr": "A107",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D3"
+  },
+  {
+    "student": "A107",
+    "face_id": "A107",
+    "qr": "A107",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D3"
+  },
+  {
+    "student": "A107",
+    "face_id": "A107",
+    "qr": "A107",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D3"
+  },
+  {
+    "student": "A107",
+    "face_id": "A107",
+    "qr": "A107",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D3"
+  },
+  {
+    "student": "A108",
+    "face_id": "A110",
+    "qr": "A108",
+    "fingerprint": "fail",
+    "liveness": false,
+    "device": "D1"
+  },
+  {
+    "student": "A109",
+    "face_id": "A109",
+    "qr": "A109",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  },
+  {
+    "student": "A110",
+    "face_id": "A110",
+    "qr": "A110",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  },
+  {
+    "student": "A111",
+    "face_id": "A111",
+    "qr": "A111",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  },
+  {
+    "student": "A112",
+    "face_id": "A112",
+    "qr": "A112",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  },
+  {
+    "student": "A113",
+    "face_id": "A113",
+    "qr": "A113",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  },
+  {
+    "student": "A114",
+    "face_id": "A114",
+    "qr": "A114",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  },
+  {
+    "student": "A115",
+    "face_id": "A115",
+    "qr": "A115",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  },
+  {
+    "student": "A116",
+    "face_id": "A116",
+    "qr": "A116",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  },
+  {
+    "student": "A117",
+    "face_id": "A117",
+    "qr": "A117",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  },
+  {
+    "student": "A118",
+    "face_id": "A118",
+    "qr": "A118",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  },
+  {
+    "student": "A119",
+    "face_id": "A119",
+    "qr": "A119",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  },
+  {
+    "student": "A120",
+    "face_id": "A120",
+    "qr": "A120",
+    "fingerprint": "pass",
+    "liveness": true,
+    "device": "D4"
+  }
+]

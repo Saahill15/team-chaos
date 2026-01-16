@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - TESS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="logo-icon">🎓</span>
+                <span>TESS - Student Portal</span>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="#" class="nav-link active">Mark Attendance</a>
+                <a href="#" class="nav-link" onclick="showMyRecords()">My Records</a>
+                <button class="btn btn-small" onclick="window.location.href='index.html'">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Main Attendance Section -->
+        <div class="attendance-section" id="attendanceSection">
+            <div class="section-header">
+                <h2>📍 Mark Your Attendance</h2>
+                <p>Complete all three authentication factors</p>
+            </div>
+
+            <!-- Student ID Input -->
+            <div class="auth-card">
+                <div class="auth-header">
+                    <span class="step-number">1</span>
+                    <h3>Enter Student ID</h3>
+                </div>
+                <div class="auth-body">
+                    <input type="text" id="studentId" class="form-input" placeholder="Enter your Student ID (e.g., A101)" maxlength="10">
+                    <button class="btn btn-primary" onclick="loadStudentInfo()">Load Profile</button>
+                </div>
+                <div id="studentInfo" class="student-info" style="display:none;">
+                    <div class="info-card">
+                        <img src="https://via.placeholder.com/80" alt="Student" class="student-avatar">
+                        <div class="info-details">
+                            <h4 id="studentName">-</h4>
+                            <p id="studentDetails">-</p>
+                            <span class="badge badge-success" id="studentStatus">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Factor 1: ID Card Scan -->
+            <div class="auth-card" id="factor1Card">
+                <div class="auth-header">
+                    <span class="step-number">2</span>
+                    <h3>Factor 1: ID Card Authentication</h3>
+                    <span class="factor-badge" id="factor1Badge">Pending</span>
+                </div>
+                <div class="auth-body">
+                    <div class="scan-area">
+                        <div class="scan-placeholder">
+                            <span class="scan-icon">🎫</span>
+                            <p>Scan your ID card QR code</p>
+                            <p class="scan-hint">Hold your ID card in front of the scanner</p>
+                        </div>
+                        <input type="text" id="qrCode" class="form-input" placeholder="QR Code (e.g., A101)" style="margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="validateIDCard()">Validate ID Card</button>
+                    </div>
+                    <div id="factor1Result" class="validation-result"></div>
+                </div>
+            </div>
+
+            <!-- Factor 2: Facial Recognition -->
+            <div class="auth-card" id="factor2Card">
+                <div class="auth-header">
+                    <span class="step-number">3</span>
+                    <h3>Factor 2: Facial Recognition</h3>
+                    <span class="factor-badge" id="factor2Badge">Pending</span>
+                </div>
+                <div class="auth-body">
+                    <div class="camera-area">
+                        <div class="camera-placeholder" id="cameraPlaceholder">
+                            <span class="camera-icon">📷</span>
+                            <p>Position your face in the frame</p>
+                            <p class="camera-hint">Ensure good lighting and look directly at the camera</p>
+                        </div>
+                        <video id="cameraStream" width="400" height="300" autoplay style="display:none; border-radius: 10px;"></video>
+                        <canvas id="captureCanvas" style="display:none;"></canvas>
+                        <div class="camera-controls">
+                            <button class="btn btn-primary" onclick="startCamera()">Start Camera</button>
+                            <button class="btn btn-secondary" onclick="captureFace()" id="captureBtn" style="display:none;">Capture Face</button>
+                            <button class="btn btn-danger" onclick="stopCamera()" id="stopBtn" style="display:none;">Stop Camera</button>
+                        </div>
+                        <input type="text" id="faceId" class="form-input" placeholder="Simulated Face ID (e.g., A101)" style="margin-top: 20px;">
+                    </div>
+                    <div id="factor2Result" class="validation-result"></div>
+                </div>
+            </div>
+
+            <!-- Factor 3: Fingerprint -->
+            <div class="auth-card" id="factor3Card">
+                <div class="auth-header">
+                    <span class="step-number">4</span>
+                    <h3>Factor 3: Fingerprint Authentication</h3>
+                    <span class="factor-badge" id="factor3Badge">Pending</span>
+                </div>
+                <div class="auth-body">
+                    <div class="fingerprint-area">
+                        <div class="fingerprint-scanner">
+                            <div class="scanner-animation" id="scannerAnimation">
+                                <span class="fingerprint-icon">👆</span>
+                                <p>Place your finger on the scanner</p>
+                            </div>
+                        </div>
+                        <div class="fingerprint-controls">
+                            <label>Fingerprint Quality:</label>
+                            <input type="range" id="fingerprintQuality" min="0" max="100" value="85" class="quality-slider">
+                            <span id="qualityValue">85</span>
+                            <label style="margin-top: 15px;">
+                                <input type="checkbox" id="livenessCheck" checked> Liveness Detection Passed
+                            </label>
+                            <input type="text" id="fingerprintId" class="form-input" placeholder="Fingerprint ID (e.g., A101)" style="margin-top: 15px;">
+                            <button class="btn btn-primary" onclick="validateFingerprint()">Scan Fingerprint</button>
+                        </div>
+                    </div>
+                    <div id="factor3Result" class="validation-result"></div>
+                </div>
+            </div>
+
+            <!-- Final Verification -->
+            <div class="auth-card final-card" id="finalCard" style="display:none;">
+                <div class="auth-header">
+                    <span class="step-number">✓</span>
+                    <h3>Final Verification</h3>
+                </div>
+                <div class="auth-body">
+                    <div id="verificationSummary" class="verification-summary"></div>
+                    <button class="btn btn-success btn-large" onclick="submitAttendance()">
+                        ✓ Submit Attendance
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Display -->
+            <div id="attendanceResult" class="result-card" style="display:none;"></div>
+        </div>
+
+        <!-- My Records Section -->
+        <div class="records-section" id="recordsSection" style="margin-top: 40px;">
+            <div class="section-header">
+                <h2>📊 My Attendance Records</h2>
+                <p>View your attendance history</p>
+            </div>
+            
+            <div class="records-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Risk Score</th>
+                            <th>Factors</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: #999;">
+                                No records to display. Mark your first attendance above.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- My Records Section -->
+        <div class="records-section" id="recordsSection" style="display:none;">
+            <div class="section-header">
+                <h2>📚 My Attendance Records</h2>
+                <button class="btn btn-secondary" onclick="showAttendanceForm()">← Back to Mark Attendance</button>
+            </div>
+            <div class="records-container" id="recordsContainer">
+                <p class="loading-text">Loading your records...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="api-client.js"></script>
+    <script src="js/student.js"></script>
+</body>
+</html>
