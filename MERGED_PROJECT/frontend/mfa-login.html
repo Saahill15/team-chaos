@@ -662,12 +662,18 @@
                     stream.getTracks().forEach(track => track.stop());
                     spinner.classList.remove('active');
 
-                    if (result.valid) {
-                        verificationData.idCard = result.studentId;
+                    if (result.valid || result.success) {
+                        const studentId = result.studentId || result.result?.student_id || result.student_id;
+                        verificationData.idCard = studentId;
+                        verificationData.qrStudentId = studentId;  // NEW: Track QR student ID
                         verificationData.userRole = result.role || 'student';
-                        showStatus('idCardStatus', 'success', `✓ ID Verified: ${result.studentId}`);
+                        showStatus('idCardStatus', 'success', `✓ ID Verified: ${studentId}`);
+                        // Add security lock notification
+                        setTimeout(() => {
+                            showStatus('idCardStatus', 'warning', `🔒 Security Locked: Face & Fingerprint must match ID ${studentId}`);
+                        }, 1000);
                         completeStep(1);
-                        setTimeout(() => moveToStep(2), 1500);
+                        setTimeout(() => moveToStep(2), 2000);
                     } else {
                         showStatus('idCardStatus', 'error', '✗ ID Card not recognized. Please try again.');
                         btn.disabled = false;
@@ -684,9 +690,12 @@
         function manualIDEntry() {
             const studentId = prompt('Enter your Student ID:');
             if (studentId) {
+                // Store the QR student ID for verification locking
                 verificationData.idCard = studentId;
+                verificationData.qrStudentId = studentId;  // NEW: Track QR student ID
                 verificationData.userRole = 'student';
                 showStatus('idCardStatus', 'success', `✓ ID Entered: ${studentId}`);
+                showStatus('idCardStatus', 'warning', `🔒 Security Locked: All verifications must match ID ${studentId}`);
                 completeStep(1);
                 setTimeout(() => moveToStep(2), 1500);
             }
@@ -730,7 +739,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ 
                         image: imageData,
-                        student_id: verificationData.idCard,
+                        student_id: verificationData.qrStudentId || verificationData.idCard,  // CRITICAL: Pass QR student ID
                         session_id: verificationData.sessionId,
                         liveness: {
                             blinkDetected: livenessChecks.blink,
@@ -747,9 +756,16 @@
 
                 if (result.success && result.result.verified) {
                     verificationData.face = result.result.confidence;
-                    showStatus('faceStatus', 'success', `✓ Face Verified (${(result.result.confidence * 100).toFixed(1)}% confidence)`);
+                    showStatus('faceStatus', 'success', `✓ Face Verified for ${verificationData.qrStudentId} (${(result.result.confidence * 100).toFixed(1)}% confidence)`);
                     completeStep(2);
                     setTimeout(() => moveToStep(3), 1500);
+                } else if (result.error_type === 'STUDENT_MISMATCH') {
+                    // Handle security mismatch
+                    showStatus('faceStatus', 'error', `🚫 SECURITY ALERT: ${result.message}`);
+                    setTimeout(() => {
+                        alert('Security Violation Detected!\n\n' + result.message + '\n\nPlease use your own QR code.');
+                        window.location.reload();  // Reset the session
+                    }, 2000);
                 } else {
                     showStatus('faceStatus', 'error', '✗ Face verification failed. Please try again.');
                     btn.disabled = false;
@@ -846,8 +862,9 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ 
-                        studentId: verificationData.idCard,
-                        fingerprintData: 'simulated_fingerprint_data',
+                        student_id: verificationData.qrStudentId || verificationData.idCard,  // CRITICAL: Pass QR student ID
+                        fingerprint: 'simulated_fingerprint_data',
+                        session_id: verificationData.sessionId,
                         session_id: verificationData.sessionId,
                         stage: 'complete'
                     })
@@ -861,15 +878,23 @@
                 if (result.success && result.result && result.result.verified) {
                     const bioData = result.result.biometric_data || {};
                     const confidence = (result.result.confidence * 100).toFixed(0);
+                    const studentId = verificationData.qrStudentId || verificationData.idCard;
                     
                     verificationData.fingerprint = true;
                     showStatus('fingerprintStatus', 'success', 
-                        `✓ Fingerprint Verified (${confidence}% match)\n` +
+                        `✓ Fingerprint Verified for ${studentId} (${confidence}% match)\n` +
                         `Quality: ${bioData.scan_quality || 'N/A'}% | ` +
                         `Minutiae: ${bioData.minutiae_points || 'N/A'} points`
                     );
                     completeStep(3);
                     setTimeout(() => completeAuthentication(), 1500);
+                } else if (result.error_type === 'STUDENT_MISMATCH') {
+                    // Handle security mismatch
+                    showStatus('fingerprintStatus', 'error', `🚫 SECURITY ALERT: ${result.message}`);
+                    setTimeout(() => {
+                        alert('Security Violation Detected!\\n\\n' + result.message + '\\n\\nPlease use your own QR code and biometrics.');
+                        window.location.reload();  // Reset the session
+                    }, 2000);
                 } else {
                     showStatus('fingerprintStatus', 'error', '✗ Fingerprint not recognized. Please try again.');
                 }

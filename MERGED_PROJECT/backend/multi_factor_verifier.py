@@ -46,18 +46,24 @@ class MultiFactorVerifier:
         fingerprint_id: str,
         device_id: str = "D1",
         fingerprint_quality: str = "good",
-        liveness_check: bool = True
+        liveness_check: bool = True,
+        enforce_qr_lock: bool = True  # NEW: Enforce QR-based student locking
     ) -> Dict:
         """
         Perform complete multi-factor attendance verification.
         
+        ENHANCED SECURITY: When enforce_qr_lock=True, face_id and fingerprint_id
+        MUST match qr_id. This prevents someone from scanning another person's
+        QR code and using their own biometrics.
+        
         Args:
             face_id: Student ID detected from face recognition
-            qr_id: Student ID from QR code scan
+            qr_id: Student ID from QR code scan (REFERENCE ID)
             fingerprint_id: Student ID for fingerprint lookup
             device_id: Device performing verification
             fingerprint_quality: "good" or "poor"
             liveness_check: Whether liveness detection passes
+            enforce_qr_lock: If True, enforces that all IDs match qr_id
         
         Returns:
             Complete verification results with all factors
@@ -76,8 +82,31 @@ class MultiFactorVerifier:
             "anomalies": [],
             "risk_score": 0,
             "final_decision": "DENIED",
-            "reason": ""
+            "reason": "",
+            "security_mode": "QR_LOCKED" if enforce_qr_lock else "OPEN"
         }
+        
+        # CRITICAL SECURITY CHECK: Enforce QR-based locking
+        if enforce_qr_lock:
+            # Check if face ID matches QR ID
+            if face_id != qr_id:
+                result["anomalies"].append("face_qr_mismatch")
+                result["risk_score"] += 100  # Critical security violation
+                result["final_decision"] = "DENIED"
+                result["reason"] = f"SECURITY VIOLATION: Face ID ({face_id}) does not match QR Code ID ({qr_id}). Cannot use another person's QR code!"
+                self.stats['failed_verifications'] += 1
+                self.verification_logs.append(result)
+                return result
+            
+            # Check if fingerprint ID matches QR ID
+            if fingerprint_id != qr_id:
+                result["anomalies"].append("fingerprint_qr_mismatch")
+                result["risk_score"] += 100  # Critical security violation
+                result["final_decision"] = "DENIED"
+                result["reason"] = f"SECURITY VIOLATION: Fingerprint ID ({fingerprint_id}) does not match QR Code ID ({qr_id}). Cannot use another person's QR code!"
+                self.stats['failed_verifications'] += 1
+                self.verification_logs.append(result)
+                return result
         
         # Step 1: ID Card Validation (First Factor)
         id_result = self.id_validator.verify_id_card(qr_id, device_id)
@@ -88,7 +117,8 @@ class MultiFactorVerifier:
             result["risk_score"] += 30
         
         # Step 2: Face Recognition Check (Second Factor)
-        face_result = self._validate_face_recognition(face_id)
+        # Must match QR ID when locked
+        face_result = self._validate_face_recognition(face_id, expected_id=qr_id if enforce_qr_lock else None)
         result["validations"]["face_recognition"] = face_result
         
         if not face_result["valid"]:
@@ -96,11 +126,13 @@ class MultiFactorVerifier:
             result["risk_score"] += 30
         
         # Step 3: Fingerprint Validation (Third Factor)
+        # Must match QR ID when locked
         fingerprint_good_scan = (fingerprint_quality == "good")
         fingerprint_result = self.fingerprint_validator.verify_fingerprint(
             student_id=fingerprint_id,
             is_good_scan=fingerprint_good_scan,
-            is_live=liveness_check
+            is_live=liveness_check,
+            expected_id=qr_id if enforce_qr_lock else None
         )
         result["validations"]["fingerprint"] = fingerprint_result
         
@@ -108,31 +140,38 @@ class MultiFactorVerifier:
             result["anomalies"].append("fingerprint_failed")
             result["risk_score"] += 30
         
-        # Step 4: Cross-Factor Identity Verification
-        identity_check = self._check_identity_consistency(face_id, qr_id, fingerprint_id)
-        result["identity_check"] = identity_check
+        # Step 4: Cross-Factor Identity Verification (only if not using QR lock)
+        if not enforce_qr_lock:
+            identity_check = self._check_identity_consistency(face_id, qr_id, fingerprint_id)
+            result["identity_check"] = identity_check
+            
+            if not identity_check["consistent"]:
+                result["anomalies"].append("identity_mismatch")
+                result["risk_score"] += 40
+                result["reason"] = identity_check["reason"]
+        else:
+            # In QR lock mode, identity is guaranteed to match
+            result["identity_check"] = {
+                "consistent": True,
+                "reason": "All factors locked to QR code student ID",
+                "matched_id": qr_id
+            }
         
-        if not identity_check["consistent"]:
-            result["anomalies"].append("identity_mismatch")
-            result["risk_score"] += 40
-            result["reason"] = identity_check["reason"]
-        
-        # Step 5: Account Status Check (if identity is consistent)
-        if identity_check["consistent"]:
-            student_id = face_id  # All IDs match, use any
-            if student_id in STUDENT_DATABASE:
-                student = STUDENT_DATABASE[student_id]
-                result["student_info"] = {
-                    "id": student_id,
-                    "name": student["name"],
-                    "department": student.get("department", "N/A"),
-                    "year": student.get("year", "N/A"),
-                    "status": student["status"]
-                }
-                
-                if student["status"] != "active":
-                    result["anomalies"].append("account_suspended")
-                    result["risk_score"] += 50
+        # Step 5: Account Status Check
+        student_id = qr_id  # Use QR ID as the authoritative student ID
+        if student_id in STUDENT_DATABASE:
+            student = STUDENT_DATABASE[student_id]
+            result["student_info"] = {
+                "id": student_id,
+                "name": student["name"],
+                "department": student.get("department", "N/A"),
+                "year": student.get("year", "N/A"),
+                "status": student["status"]
+            }
+            
+            if student["status"] != "active":
+                result["anomalies"].append("account_suspended")
+                result["risk_score"] += 50
         
         # Final Decision Logic
         result["final_decision"], result["reason"] = self._make_final_decision(result)
@@ -148,8 +187,26 @@ class MultiFactorVerifier:
         
         return result
     
-    def _validate_face_recognition(self, face_id: str) -> Dict:
-        """Validate face recognition result."""
+    def _validate_face_recognition(self, face_id: str, expected_id: Optional[str] = None) -> Dict:
+        """
+        Validate face recognition result.
+        
+        Args:
+            face_id: Detected student ID from facial recognition
+            expected_id: If provided, face_id MUST match this ID
+        
+        Returns:
+            Validation result dictionary
+        """
+        # SECURITY: Check if face ID matches expected ID (from QR code)
+        if expected_id and face_id != expected_id:
+            return {
+                "valid": False,
+                "reason": f"Face ID mismatch: Expected {expected_id}, but detected {face_id}",
+                "confidence": 0,
+                "security_violation": True
+            }
+        
         if not face_id or face_id == "unknown":
             return {
                 "valid": False,

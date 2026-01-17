@@ -75,34 +75,68 @@ class FingerprintValidator:
     
     def verify_fingerprint(
         self,
-        student_id: str,
+        student_id: str = None,
+        fingerprint: str = None,
         is_good_scan: bool = True,
         is_live: bool = True,
-        claimed_id: Optional[str] = None
+        claimed_id: Optional[str] = None,
+        expected_student_id: Optional[str] = None  # NEW: Lock to specific student
     ) -> Dict:
         """
         Perform complete fingerprint verification.
         
+        ENHANCED SECURITY: When expected_student_id is provided, the verification
+        will ONLY check against that specific student's fingerprint. This prevents
+        unauthorized use of another person's QR code.
+        
         Args:
             student_id: The actual student ID for fingerprint lookup
+            fingerprint: Raw fingerprint data (for API compatibility)
             is_good_scan: Whether the scan quality is good
             is_live: Whether liveness check should pass
             claimed_id: The ID claimed by the person (for mismatch detection)
+            expected_student_id: If provided, ONLY verify against this student's fingerprint
         
         Returns:
             Dictionary with verification results and details
         """
         self.stats['total_verifications'] += 1
         
+        # Use expected_student_id if provided (QR-locked mode)
+        if expected_student_id:
+            student_id = expected_student_id
+            claimed_id = expected_student_id
+        
+        if not student_id and fingerprint:
+            # Extract student_id from fingerprint data if needed
+            student_id = fingerprint
+        
         result = {
             "student_id": student_id,
             "claimed_id": claimed_id or student_id,
+            "expected_id": expected_student_id,
+            "qr_locked": bool(expected_student_id),
             "timestamp": "2025-01-16T10:30:00Z",
             "steps": [],
             "final_result": "DENIED",
             "reason": "",
-            "match_score": 0
+            "match_score": 0,
+            "verified": False
         }
+        
+        # CRITICAL SECURITY CHECK: If expected_student_id provided, enforce strict matching
+        if expected_student_id and student_id != expected_student_id:
+            result["reason"] = f"SECURITY VIOLATION: Fingerprint verification locked to student {expected_student_id}, but attempting to verify {student_id}"
+            result["security_violation"] = True
+            result["steps"].append({
+                "step": 0,
+                "name": "QR Lock Validation",
+                "status": "FAIL",
+                "details": f"Expected student {expected_student_id}, got {student_id}"
+            })
+            self.stats['security_violations'] += 1
+            self.verification_log.append(result)
+            return result
         
         # Step 1: Quality Check
         quality_score = self.simulate_quality_score(student_id, is_good_scan)
@@ -137,7 +171,7 @@ class FingerprintValidator:
             self.verification_log.append(result)
             return result
         
-        # Step 3: Database Matching
+        # Step 3: Database Matching (ONLY against expected student if QR-locked)
         claimed_id = claimed_id or student_id
         
         if claimed_id not in STUDENT_DATABASE or not STUDENT_DATABASE[claimed_id].get('fingerprint_enrolled', False):
@@ -169,6 +203,8 @@ class FingerprintValidator:
         
         if match_score < 85:
             result["reason"] = "Fingerprint does not match enrolled template"
+            if expected_student_id:
+                result["reason"] += f" for student {expected_student_id}"
             self.stats['match_failures'] += 1
             self.verification_log.append(result)
             return result
@@ -210,7 +246,9 @@ class FingerprintValidator:
         
         # All checks passed
         result["final_result"] = "VERIFIED"
-        result["reason"] = "Fingerprint successfully verified - Attendance allowed"
+        result["verified"] = True
+        result["confidence"] = match_score / 100.0
+        result["reason"] = f"Fingerprint successfully verified for {student_name} - Attendance allowed"
         result["student_name"] = student_name
         result["student_status"] = student_status
         result["student_department"] = STUDENT_DATABASE[claimed_id].get("department", "N/A")
