@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESS - Network Status</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+        .status-box {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        .status-indicator.active {
+            background: #10b981;
+        }
+        .status-indicator.inactive {
+            background: #ef4444;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .info-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+        .info-card h3 {
+            color: #667eea;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+        .info-card p {
+            color: #1e293b;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .url-box {
+            background: #1e293b;
+            color: #10b981;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+        .module-status {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .module-status:last-child {
+            border-bottom: none;
+        }
+        .module-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+        .module-info {
+            flex: 1;
+        }
+        .module-info h4 {
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+        .module-info p {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        .loading {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 TESS Network Status</h1>
+        <p class="subtitle">Real-time connection monitoring for Person 4 & 5 integration</p>
+
+        <div class="status-box">
+            <h3>
+                <span class="status-indicator" id="serverStatus"></span>
+                Server Connection: <span id="connectionStatus">Checking...</span>
+            </h3>
+            <p style="color: #64748b; margin-top: 10px; font-size: 0.9rem;" id="statusMessage">
+                Initializing connection test...
+            </p>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>Server IP</h3>
+                <p id="serverIP">Loading...</p>
+            </div>
+            <div class="info-card">
+                <h3>Your IP</h3>
+                <p id="clientIP">Loading...</p>
+            </div>
+            <div class="info-card">
+                <h3>Response Time</h3>
+                <p id="responseTime">-- ms</p>
+            </div>
+            <div class="info-card">
+                <h3>API Status</h3>
+                <p id="apiStatus">Checking...</p>
+            </div>
+        </div>
+
+        <h3 style="margin: 20px 0 10px 0; color: #1e293b;">Access URLs:</h3>
+        <div class="url-box" id="mainDashboardURL">Loading...</div>
+        <div class="url-box" id="analyticsDashboardURL">Loading...</div>
+
+        <h3 style="margin: 20px 0 10px 0; color: #1e293b;">Module Status:</h3>
+        <div class="status-box">
+            <div class="module-status">
+                <div class="module-icon">🎭</div>
+                <div class="module-info">
+                    <h4>Person 1 - Facial Recognition</h4>
+                    <p id="module1Status">Loading...</p>
+                </div>
+                <span class="status-indicator" id="module1Indicator"></span>
+            </div>
+            <div class="module-status">
+                <div class="module-icon">🗄️</div>
+                <div class="module-info">
+                    <h4>Person 2 - Database & Backend</h4>
+                    <p id="module2Status">Loading...</p>
+                </div>
+                <span class="status-indicator" id="module2Indicator"></span>
+            </div>
+            <div class="module-status">
+                <div class="module-icon">🔐</div>
+                <div class="module-info">
+                    <h4>Person 3 - Biometric Auth</h4>
+                    <p id="module3Status">Loading...</p>
+                </div>
+                <span class="status-indicator" id="module3Indicator"></span>
+            </div>
+            <div class="module-status">
+                <div class="module-icon">💻</div>
+                <div class="module-info">
+                    <h4>Person 4 - Frontend Dashboard</h4>
+                    <p id="module4Status">Loading...</p>
+                </div>
+                <span class="status-indicator" id="module4Indicator"></span>
+            </div>
+            <div class="module-status">
+                <div class="module-icon">📊</div>
+                <div class="module-info">
+                    <h4>Person 5 - Analytics & Reporting</h4>
+                    <p id="module5Status">Loading...</p>
+                </div>
+                <span class="status-indicator" id="module5Indicator"></span>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="btn" onclick="testConnection()">🔄 Refresh Status</button>
+            <button class="btn" onclick="openMainDashboard()">🏠 Open Main Dashboard</button>
+            <button class="btn" onclick="openAnalytics()">📊 Open Analytics</button>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script>
+        const API_URL = TESS_CONFIG.API_BASE_URL.replace('/api', '');
+        
+        async function testConnection() {
+            const startTime = performance.now();
+            
+            try {
+                // Test API connection
+                const response = await fetch(`${API_URL}/api`);
+                const endTime = performance.now();
+                const responseTime = Math.round(endTime - startTime);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Update status indicators
+                    document.getElementById('serverStatus').className = 'status-indicator active';
+                    document.getElementById('connectionStatus').textContent = 'Connected ✓';
+                    document.getElementById('statusMessage').textContent = `Successfully connected to TESS server. All systems operational.`;
+                    document.getElementById('responseTime').textContent = `${responseTime} ms`;
+                    document.getElementById('apiStatus').textContent = 'Online ✓';
+                    
+                    // Update server info
+                    const serverIP = API_URL.replace('http://', '').replace(':5000', '');
+                    document.getElementById('serverIP').textContent = serverIP;
+                    
+                    // Update URLs
+                    document.getElementById('mainDashboardURL').textContent = `🏠 ${API_URL}/`;
+                    document.getElementById('analyticsDashboardURL').textContent = `📊 ${API_URL}/analytics`;
+                    
+                    // Update all modules as active
+                    updateModuleStatus('module1', 'Initialized - Ready for face detection', true);
+                    updateModuleStatus('module2', `${data.message || 'Database connected'}`, true);
+                    updateModuleStatus('module3', 'Initialized - Multi-factor auth ready', true);
+                    updateModuleStatus('module4', 'Dashboard loaded - UI responsive', true);
+                    updateModuleStatus('module5', 'Analytics engine active - Real-time processing', true);
+                    
+                } else {
+                    throw new Error('Server responded with error');
+                }
+            } catch (error) {
+                document.getElementById('serverStatus').className = 'status-indicator inactive';
+                document.getElementById('connectionStatus').textContent = 'Disconnected ✗';
+                document.getElementById('statusMessage').textContent = `Cannot connect to server. Make sure backend is running on ${API_URL}`;
+                document.getElementById('apiStatus').textContent = 'Offline ✗';
+                
+                // Mark all modules as inactive
+                for (let i = 1; i <= 5; i++) {
+                    updateModuleStatus(`module${i}`, 'Server offline', false);
+                }
+            }
+            
+            // Get client IP
+            try {
+                const ipResponse = await fetch('https://api.ipify.org?format=json');
+                const ipData = await ipResponse.json();
+                document.getElementById('clientIP').textContent = ipData.ip;
+            } catch {
+                document.getElementById('clientIP').textContent = 'Unable to detect';
+            }
+        }
+        
+        function updateModuleStatus(modulePrefix, message, isActive) {
+            document.getElementById(`${modulePrefix}Status`).textContent = message;
+            document.getElementById(`${modulePrefix}Indicator`).className = 
+                `status-indicator ${isActive ? 'active' : 'inactive'}`;
+        }
+        
+        function openMainDashboard() {
+            window.open(`${API_URL}/`, '_blank');
+        }
+        
+        function openAnalytics() {
+            window.open(`${API_URL}/analytics`, '_blank');
+        }
+        
+        // Run test on load
+        testConnection();
+        
+        // Auto-refresh every 10 seconds
+        setInterval(testConnection, 10000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,707 @@
+[
+  {
+    "student_id": "STU10000",
+    "name": "Diya Malhotra",
+    "email": "stu10000@university.edu",
+    "department": "Computer Science",
+    "year": 2,
+    "enrolled_courses": [
+      "ENG101",
+      "IT101",
+      "CS303",
+      "MATH301",
+      "IT202",
+      "CS202"
+    ]
+  },
+  {
+    "student_id": "STU10001",
+    "name": "Vihaan Gupta",
+    "email": "stu10001@university.edu",
+    "department": "Information Technology",
+    "year": 1,
+    "enrolled_courses": [
+      "ENG101",
+      "CS101",
+      "CS303",
+      "IT202",
+      "MATH301"
+    ]
+  },
+  {
+    "student_id": "STU10002",
+    "name": "Sara Patel",
+    "email": "stu10002@university.edu",
+    "department": "Mechanical",
+    "year": 2,
+    "enrolled_courses": [
+      "IT101",
+      "CS303",
+      "ENG101",
+      "CS101",
+      "IT202"
+    ]
+  },
+  {
+    "student_id": "STU10003",
+    "name": "Aarav Gupta",
+    "email": "stu10003@university.edu",
+    "department": "Computer Science",
+    "year": 4,
+    "enrolled_courses": [
+      "CS101",
+      "CS202",
+      "ENG101",
+      "IT202",
+      "CS303"
+    ]
+  },
+  {
+    "student_id": "STU10004",
+    "name": "Diya Singh",
+    "email": "stu10004@university.edu",
+    "department": "Information Technology",
+    "year": 1,
+    "enrolled_courses": [
+      "CS101",
+      "IT101",
+      "CS303",
+      "IT202",
+      "ENG101"
+    ]
+  },
+  {
+    "student_id": "STU10005",
+    "name": "Arjun Verma",
+    "email": "stu10005@university.edu",
+    "department": "Information Technology",
+    "year": 4,
+    "enrolled_courses": [
+      "ENG101",
+      "IT202",
+      "IT101",
+      "CS101",
+      "CS202"
+    ]
+  },
+  {
+    "student_id": "STU10006",
+    "name": "Krishna Chopra",
+    "email": "stu10006@university.edu",
+    "department": "Electronics",
+    "year": 1,
+    "enrolled_courses": [
+      "IT101",
+      "ENG101",
+      "CS101",
+      "MATH301"
+    ]
+  },
+  {
+    "student_id": "STU10007",
+    "name": "Isha Nair",
+    "email": "stu10007@university.edu",
+    "department": "Computer Science",
+    "year": 2,
+    "enrolled_courses": [
+      "CS101",
+      "IT101",
+      "IT202",
+      "CS303",
+      "ENG101",
+      "CS202"
+    ]
+  },
+  {
+    "student_id": "STU10008",
+    "name": "Aanya Chopra",
+    "email": "stu10008@university.edu",
+    "department": "Mechanical",
+    "year": 1,
+    "enrolled_courses": [
+      "CS202",
+      "CS303",
+      "CS101",
+      "ENG101"
+    ]
+  },
+  {
+    "student_id": "STU10009",
+    "name": "Advait Malhotra",
+    "email": "stu10009@university.edu",
+    "department": "Mechanical",
+    "year": 4,
+    "enrolled_courses": [
+      "CS101",
+      "MATH301",
+      "ENG101",
+      "CS202",
+      "IT202",
+      "CS303"
+    ]
+  },
+  {
+    "student_id": "STU10010",
+    "name": "Reyansh Chopra",
+    "email": "stu10010@university.edu",
+    "department": "Electronics",
+    "year": 2,
+    "enrolled_courses": [
+      "IT202",
+      "CS101",
+      "IT101",
+      "CS202"
+    ]
+  },
+  {
+    "student_id": "STU10011",
+    "name": "Navya Sharma",
+    "email": "stu10011@university.edu",
+    "department": "Electronics",
+    "year": 2,
+    "enrolled_courses": [
+      "CS202",
+      "CS303",
+      "IT101",
+      "ENG101",
+      "CS101",
+      "MATH301"
+    ]
+  },
+  {
+    "student_id": "STU10012",
+    "name": "Isha Verma",
+    "email": "stu10012@university.edu",
+    "department": "Electronics",
+    "year": 2,
+    "enrolled_courses": [
+      "CS101",
+      "CS303",
+      "CS202",
+      "IT202",
+      "IT101"
+    ]
+  },
+  {
+    "student_id": "STU10013",
+    "name": "Advait Malhotra",
+    "email": "stu10013@university.edu",
+    "department": "Mechanical",
+    "year": 4,
+    "enrolled_courses": [
+      "ENG101",
+      "CS303",
+      "IT101",
+      "CS202",
+      "IT202"
+    ]
+  },
+  {
+    "student_id": "STU10014",
+    "name": "Aarav Verma",
+    "email": "stu10014@university.edu",
+    "department": "Electronics",
+    "year": 3,
+    "enrolled_courses": [
+      "IT202",
+      "ENG101",
+      "CS303",
+      "CS202",
+      "IT101"
+    ]
+  },
+  {
+    "student_id": "STU10015",
+    "name": "Sara Chopra",
+    "email": "stu10015@university.edu",
+    "department": "Mechanical",
+    "year": 4,
+    "enrolled_courses": [
+      "IT202",
+      "IT101",
+      "CS303",
+      "MATH301",
+      "CS101",
+      "ENG101"
+    ]
+  },
+  {
+    "student_id": "STU10016",
+    "name": "Sara Patel",
+    "email": "stu10016@university.edu",
+    "department": "Electronics",
+    "year": 2,
+    "enrolled_courses": [
+      "IT101",
+      "CS303",
+      "IT202",
+      "CS101"
+    ]
+  },
+  {
+    "student_id": "STU10017",
+    "name": "Krishna Agarwal",
+    "email": "stu10017@university.edu",
+    "department": "Mechanical",
+    "year": 1,
+    "enrolled_courses": [
+      "CS202",
+      "CS101",
+      "IT101",
+      "CS303",
+      "MATH301",
+      "IT202"
+    ]
+  },
+  {
+    "student_id": "STU10018",
+    "name": "Ananya Sharma",
+    "email": "stu10018@university.edu",
+    "department": "Information Technology",
+    "year": 4,
+    "enrolled_courses": [
+      "CS202",
+      "MATH301",
+      "CS303",
+      "IT202",
+      "ENG101"
+    ]
+  },
+  {
+    "student_id": "STU10019",
+    "name": "Myra Joshi",
+    "email": "stu10019@university.edu",
+    "department": "Computer Science",
+    "year": 3,
+    "enrolled_courses": [
+      "CS202",
+      "IT101",
+      "MATH301",
+      "ENG101",
+      "IT202",
+      "CS101"
+    ]
+  },
+  {
+    "student_id": "STU10020",
+    "name": "Diya Patel",
+    "email": "stu10020@university.edu",
+    "department": "Computer Science",
+    "year": 4,
+    "enrolled_courses": [
+      "IT101",
+      "MATH301",
+      "CS101",
+      "CS303",
+      "IT202"
+    ]
+  },
+  {
+    "student_id": "STU10021",
+    "name": "Aanya Kumar",
+    "email": "stu10021@university.edu",
+    "department": "Mechanical",
+    "year": 2,
+    "enrolled_courses": [
+      "CS101",
+      "IT101",
+      "IT202",
+      "MATH301",
+      "ENG101"
+    ]
+  },
+  {
+    "student_id": "STU10022",
+    "name": "Ananya Chopra",
+    "email": "stu10022@university.edu",
+    "department": "Electronics",
+    "year": 2,
+    "enrolled_courses": [
+      "ENG101",
+      "CS101",
+      "CS303",
+      "MATH301",
+      "IT202",
+      "IT101"
+    ]
+  },
+  {
+    "student_id": "STU10023",
+    "name": "Advait Singh",
+    "email": "stu10023@university.edu",
+    "department": "Information Technology",
+    "year": 4,
+    "enrolled_courses": [
+      "IT101",
+      "MATH301",
+      "CS101",
+      "CS202",
+      "ENG101",
+      "CS303"
+    ]
+  },
+  {
+    "student_id": "STU10024",
+    "name": "Ananya Chopra",
+    "email": "stu10024@university.edu",
+    "department": "Information Technology",
+    "year": 3,
+    "enrolled_courses": [
+      "CS303",
+      "ENG101",
+      "IT202",
+      "MATH301",
+      "IT101",
+      "CS202"
+    ]
+  },
+  {
+    "student_id": "STU10025",
+    "name": "Sara Nair",
+    "email": "stu10025@university.edu",
+    "department": "Electronics",
+    "year": 1,
+    "enrolled_courses": [
+      "CS303",
+      "IT202",
+      "CS101",
+      "MATH301",
+      "IT101"
+    ]
+  },
+  {
+    "student_id": "STU10026",
+    "name": "Vihaan Nair",
+    "email": "stu10026@university.edu",
+    "department": "Mechanical",
+    "year": 1,
+    "enrolled_courses": [
+      "CS202",
+      "CS303",
+      "CS101",
+      "IT101",
+      "MATH301"
+    ]
+  },
+  {
+    "student_id": "STU10027",
+    "name": "Reyansh Agarwal",
+    "email": "stu10027@university.edu",
+    "department": "Mechanical",
+    "year": 1,
+    "enrolled_courses": [
+      "CS303",
+      "ENG101",
+      "IT101",
+      "MATH301",
+      "CS202",
+      "CS101"
+    ]
+  },
+  {
+    "student_id": "STU10028",
+    "name": "Aanya Reddy",
+    "email": "stu10028@university.edu",
+    "department": "Electronics",
+    "year": 3,
+    "enrolled_courses": [
+      "MATH301",
+      "IT101",
+      "IT202",
+      "CS202",
+      "CS101",
+      "CS303"
+    ]
+  },
+  {
+    "student_id": "STU10029",
+    "name": "Diya Chopra",
+    "email": "stu10029@university.edu",
+    "department": "Electronics",
+    "year": 4,
+    "enrolled_courses": [
+      "CS202",
+      "IT101",
+      "CS101",
+      "ENG101",
+      "CS303",
+      "IT202"
+    ]
+  },
+  {
+    "student_id": "STU10030",
+    "name": "Vihaan Patel",
+    "email": "stu10030@university.edu",
+    "department": "Electronics",
+    "year": 4,
+    "enrolled_courses": [
+      "IT101",
+      "CS303",
+      "CS202",
+      "IT202"
+    ]
+  },
+  {
+    "student_id": "STU10031",
+    "name": "Ayaan Verma",
+    "email": "stu10031@university.edu",
+    "department": "Mechanical",
+    "year": 3,
+    "enrolled_courses": [
+      "CS303",
+      "ENG101",
+      "CS202",
+      "IT202",
+      "MATH301",
+      "IT101"
+    ]
+  },
+  {
+    "student_id": "STU10032",
+    "name": "Reyansh Sharma",
+    "email": "stu10032@university.edu",
+    "department": "Computer Science",
+    "year": 3,
+    "enrolled_courses": [
+      "CS303",
+      "IT202",
+      "MATH301",
+      "IT101",
+      "CS202"
+    ]
+  },
+  {
+    "student_id": "STU10033",
+    "name": "Isha Sharma",
+    "email": "stu10033@university.edu",
+    "department": "Information Technology",
+    "year": 4,
+    "enrolled_courses": [
+      "ENG101",
+      "IT202",
+      "IT101",
+      "MATH301"
+    ]
+  },
+  {
+    "student_id": "STU10034",
+    "name": "Krishna Agarwal",
+    "email": "stu10034@university.edu",
+    "department": "Electronics",
+    "year": 4,
+    "enrolled_courses": [
+      "CS303",
+      "CS202",
+      "ENG101",
+      "CS101",
+      "IT202",
+      "IT101"
+    ]
+  },
+  {
+    "student_id": "STU10035",
+    "name": "Myra Gupta",
+    "email": "stu10035@university.edu",
+    "department": "Information Technology",
+    "year": 4,
+    "enrolled_courses": [
+      "ENG101",
+      "MATH301",
+      "CS303",
+      "IT101",
+      "IT202"
+    ]
+  },
+  {
+    "student_id": "STU10036",
+    "name": "Ayaan Patel",
+    "email": "stu10036@university.edu",
+    "department": "Mechanical",
+    "year": 4,
+    "enrolled_courses": [
+      "CS202",
+      "ENG101",
+      "CS101",
+      "CS303"
+    ]
+  },
+  {
+    "student_id": "STU10037",
+    "name": "Advait Singh",
+    "email": "stu10037@university.edu",
+    "department": "Mechanical",
+    "year": 3,
+    "enrolled_courses": [
+      "MATH301",
+      "IT101",
+      "CS202",
+      "CS101"
+    ]
+  },
+  {
+    "student_id": "STU10038",
+    "name": "Reyansh Gupta",
+    "email": "stu10038@university.edu",
+    "department": "Computer Science",
+    "year": 2,
+    "enrolled_courses": [
+      "IT101",
+      "MATH301",
+      "IT202",
+      "CS202",
+      "CS101"
+    ]
+  },
+  {
+    "student_id": "STU10039",
+    "name": "Myra Chopra",
+    "email": "stu10039@university.edu",
+    "department": "Computer Science",
+    "year": 3,
+    "enrolled_courses": [
+      "MATH301",
+      "IT202",
+      "CS202",
+      "ENG101"
+    ]
+  },
+  {
+    "student_id": "STU10040",
+    "name": "Reyansh Agarwal",
+    "email": "stu10040@university.edu",
+    "department": "Mechanical",
+    "year": 3,
+    "enrolled_courses": [
+      "MATH301",
+      "IT101",
+      "CS202",
+      "CS101",
+      "ENG101"
+    ]
+  },
+  {
+    "student_id": "STU10041",
+    "name": "Myra Joshi",
+    "email": "stu10041@university.edu",
+    "department": "Information Technology",
+    "year": 4,
+    "enrolled_courses": [
+      "CS202",
+      "CS303",
+      "ENG101",
+      "CS101",
+      "IT101"
+    ]
+  },
+  {
+    "student_id": "STU10042",
+    "name": "Aanya Singh",
+    "email": "stu10042@university.edu",
+    "department": "Electronics",
+    "year": 3,
+    "enrolled_courses": [
+      "IT101",
+      "CS101",
+      "MATH301",
+      "IT202"
+    ]
+  },
+  {
+    "student_id": "STU10043",
+    "name": "Myra Chopra",
+    "email": "stu10043@university.edu",
+    "department": "Information Technology",
+    "year": 3,
+    "enrolled_courses": [
+      "IT202",
+      "ENG101",
+      "IT101",
+      "CS101"
+    ]
+  },
+  {
+    "student_id": "STU10044",
+    "name": "Reyansh Verma",
+    "email": "stu10044@university.edu",
+    "department": "Electronics",
+    "year": 3,
+    "enrolled_courses": [
+      "IT101",
+      "CS202",
+      "IT202",
+      "CS101",
+      "CS303",
+      "MATH301"
+    ]
+  },
+  {
+    "student_id": "STU10045",
+    "name": "Isha Chopra",
+    "email": "stu10045@university.edu",
+    "department": "Electronics",
+    "year": 3,
+    "enrolled_courses": [
+      "CS101",
+      "CS303",
+      "MATH301",
+      "ENG101",
+      "IT101"
+    ]
+  },
+  {
+    "student_id": "STU10046",
+    "name": "Isha Kumar",
+    "email": "stu10046@university.edu",
+    "department": "Information Technology",
+    "year": 2,
+    "enrolled_courses": [
+      "CS101",
+      "CS202",
+      "CS303",
+      "ENG101",
+      "IT101"
+    ]
+  },
+  {
+    "student_id": "STU10047",
+    "name": "Isha Malhotra",
+    "email": "stu10047@university.edu",
+    "department": "Mechanical",
+    "year": 3,
+    "enrolled_courses": [
+      "IT202",
+      "CS303",
+      "CS202",
+      "CS101"
+    ]
+  },
+  {
+    "student_id": "STU10048",
+    "name": "Myra Verma",
+    "email": "stu10048@university.edu",
+    "department": "Computer Science",
+    "year": 4,
+    "enrolled_courses": [
+      "ENG101",
+      "IT202",
+      "IT101",
+      "CS303",
+      "CS202"
+    ]
+  },
+  {
+    "student_id": "STU10049",
+    "name": "Ananya Verma",
+    "email": "stu10049@university.edu",
+    "department": "Mechanical",
+    "year": 1,
+    "enrolled_courses": [
+      "CS303",
+      "CS101",
+      "CS202",
+      "MATH301",
+      "IT202",
+      "IT101"
+    ]
+  }
+]

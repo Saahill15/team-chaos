@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fingerprint Validator - All Test Cases Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .test-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .test-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .test-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .test-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .test-button {
+            width: 100%;
+            padding: 12px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+        }
+        
+        .btn-success:hover {
+            background: #229954;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+        }
+        
+        .btn-warning:hover {
+            background: #d68910;
+        }
+        
+        .result-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result-section.show {
+            display: block;
+        }
+        
+        .result-title {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 5px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .step.pass {
+            border-left-color: #27ae60;
+            background: #d5f4e6;
+        }
+        
+        .step.fail {
+            border-left-color: #e74c3c;
+            background: #fadbd8;
+        }
+        
+        .step-text {
+            font-weight: bold;
+        }
+        
+        .step-status {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .final-result {
+            margin-top: 20px;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .final-result.success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .final-result.failure {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .btn-clear {
+            padding: 12px 30px;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-clear:hover {
+            background: #7f8c8d;
+        }
+        
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Fingerprint Validator - All Test Cases</h1>
+            <p class="subtitle">Comprehensive Testing Dashboard</p>
+        </div>
+        
+        <div class="test-grid">
+            <!-- Test Case 1: Valid Active Student -->
+            <div class="test-card">
+                <div class="test-title">✅ Test 1: Valid Active Student</div>
+                <div class="test-description">
+                    <strong>Student:</strong> A101 (Alice Johnson)<br>
+                    <strong>Conditions:</strong> Good scan, live finger, active account<br>
+                    <strong>Expected:</strong> All 5 steps pass
+                </div>
+                <button class="test-button btn-success" onclick="runTest('A101', true, true, 'Valid Active Student')">
+                    Run Test
+                </button>
+            </div>
+            
+            <!-- Test Case 2: Suspended Student -->
+            <div class="test-card">
+                <div class="test-title">❌ Test 2: Suspended Account</div>
+                <div class="test-description">
+                    <strong>Student:</strong> A108 (Henry Davis)<br>
+                    <strong>Conditions:</strong> Good scan, live finger, SUSPENDED<br>
+                    <strong>Expected:</strong> Fail at Step 5 (Status Check)
+                </div>
+                <button class="test-button btn-danger" onclick="runTest('A108', true, true, 'Suspended Account')">
+                    Run Test
+                </button>
+            </div>
+            
+            <!-- Test Case 3: Poor Quality Scan -->
+            <div class="test-card">
+                <div class="test-title">⚠️ Test 3: Poor Quality Scan</div>
+                <div class="test-description">
+                    <strong>Student:</strong> A102 (Bob Smith)<br>
+                    <strong>Conditions:</strong> Poor scan quality, active account<br>
+                    <strong>Expected:</strong> Fail at Step 1 (Quality Check)
+                </div>
+                <button class="test-button btn-warning" onclick="runTest('A102', false, true, 'Poor Quality Scan')">
+                    Run Test
+                </button>
+            </div>
+            
+            <!-- Test Case 4: Fake Finger -->
+            <div class="test-card">
+                <div class="test-title">🚫 Test 4: Spoof Attempt</div>
+                <div class="test-description">
+                    <strong>Student:</strong> A105 (Eve Taylor)<br>
+                    <strong>Conditions:</strong> Good scan, FAKE finger detected<br>
+                    <strong>Expected:</strong> Fail at Step 4 (Liveness)
+                </div>
+                <button class="test-button btn-danger" onclick="runTest('A105', true, false, 'Spoof Attempt')">
+                    Run Test
+                </button>
+            </div>
+            
+            <!-- Test Case 5: Not Enrolled -->
+            <div class="test-card">
+                <div class="test-title">❌ Test 5: Not Enrolled</div>
+                <div class="test-description">
+                    <strong>Student:</strong> A999 (Unknown)<br>
+                    <strong>Conditions:</strong> Good scan, not in database<br>
+                    <strong>Expected:</strong> Fail at Step 3 (Database Lookup)
+                </div>
+                <button class="test-button btn-danger" onclick="runTest('A999', true, true, 'Not Enrolled')">
+                    Run Test
+                </button>
+            </div>
+            
+            <!-- Test Case 6: Multiple Valid Students -->
+            <div class="test-card">
+                <div class="test-title">✅ Test 6: Batch Valid Students</div>
+                <div class="test-description">
+                    <strong>Students:</strong> A101, A110, A115, A120<br>
+                    <strong>Conditions:</strong> All good scans, active<br>
+                    <strong>Expected:</strong> All pass
+                </div>
+                <button class="test-button btn-success" onclick="runBatchTest(['A101', 'A110', 'A115', 'A120'])">
+                    Run Batch Test
+                </button>
+            </div>
+        </div>
+        
+        <div id="resultSection" class="result-section">
+            <h2 class="result-title" id="resultTitle">Test Results</h2>
+            <div id="resultContent"></div>
+            <div class="controls">
+                <button class="btn-clear" onclick="clearResults()">Clear Results</button>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <h2 style="color: #667eea; margin-bottom: 15px;">📊 Test Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTests">0</div>
+                    <div class="stat-label">Total Tests</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="passedTests" style="color: #27ae60;">0</div>
+                    <div class="stat-label">Passed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="failedTests" style="color: #e74c3c;">0</div>
+                    <div class="stat-label">Failed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="passRate">0%</div>
+                    <div class="stat-label">Pass Rate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const students = {
+            "A101": {name: "Alice Johnson", department: "CSE", year: 3, status: "active"},
+            "A102": {name: "Bob Smith", department: "CSE", year: 3, status: "active"},
+            "A103": {name: "Charlie Brown", department: "ECE", year: 2, status: "active"},
+            "A104": {name: "Diana Prince", department: "CSE", year: 4, status: "active"},
+            "A105": {name: "Eve Taylor", department: "ME", year: 3, status: "active"},
+            "A106": {name: "Frank Miller", department: "CSE", year: 2, status: "active"},
+            "A107": {name: "Grace Lee", department: "CSE", year: 3, status: "active"},
+            "A108": {name: "Henry Davis", department: "IT", year: 4, status: "suspended"},
+            "A109": {name: "Ivy Chen", department: "CSE", year: 2, status: "active"},
+            "A110": {name: "Jack Wilson", department: "CSE", year: 3, status: "active"},
+            "A111": {name: "Kate Moore", department: "ECE", year: 3, status: "active"},
+            "A112": {name: "Leo Anderson", department: "CSE", year: 4, status: "active"},
+            "A113": {name: "Maya Patel", department: "CSE", year: 2, status: "active"},
+            "A114": {name: "Noah White", department: "ME", year: 3, status: "active"},
+            "A115": {name: "Olivia Black", department: "CSE", year: 3, status: "active"},
+            "A116": {name: "Paul Green", department: "IT", year: 2, status: "active"},
+            "A117": {name: "Quinn Harris", department: "CSE", year: 4, status: "active"},
+            "A118": {name: "Rachel King", department: "CSE", year: 3, status: "active"},
+            "A119": {name: "Sam Turner", department: "ECE", year: 2, status: "active"},
+            "A120": {name: "Tina Scott", department: "CSE", year: 3, status: "active"}
+        };
+
+        let totalTests = 0;
+        let passedTests = 0;
+        let failedTests = 0;
+
+        function simulateQualityScore(studentId, isGoodScan) {
+            if (!isGoodScan) return 45;
+            let hash = 0;
+            for (let i = 0; i < studentId.length; i++) {
+                hash = ((hash << 5) - hash) + studentId.charCodeAt(i);
+                hash = hash & hash;
+            }
+            return 70 + (Math.abs(hash) % 30);
+        }
+
+        function simulateMatchScore(studentId, enrolled) {
+            if (studentId === enrolled) {
+                let hash = 0;
+                for (let i = 0; i < studentId.length; i++) {
+                    hash = ((hash << 5) - hash) + studentId.charCodeAt(i);
+                }
+                return 95 + (Math.abs(hash) % 5);
+            }
+            return 15 + (Math.abs(studentId.charCodeAt(0) - enrolled.charCodeAt(0)) % 20);
+        }
+
+        function runTest(studentId, goodScan, liveFinger, testName) {
+            const resultSection = document.getElementById('resultSection');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultContent = document.getElementById('resultContent');
+            
+            resultSection.classList.add('show');
+            resultTitle.textContent = `Test Results: ${testName}`;
+            resultContent.innerHTML = '';
+            
+            let steps = [];
+            let finalResult = 'VERIFIED';
+            let reason = '';
+            
+            // Step 1: Quality Check
+            const qualityScore = simulateQualityScore(studentId, goodScan);
+            const qualityPass = qualityScore >= 60;
+            steps.push({
+                name: 'Step 1: Quality Check',
+                status: qualityPass ? 'PASS' : 'FAIL',
+                details: `Quality Score: ${qualityScore}/100 (threshold: 60)`,
+                pass: qualityPass
+            });
+            
+            if (!qualityPass) {
+                finalResult = 'DENIED';
+                reason = 'Poor fingerprint quality';
+                displayResults(studentId, steps, finalResult, reason);
+                return;
+            }
+            
+            // Step 2: Template Extraction
+            steps.push({
+                name: 'Step 2: Template Extraction',
+                status: 'PASS',
+                details: 'Biometric features extracted successfully',
+                pass: true
+            });
+            
+            // Step 3: Database Matching
+            const enrolled = students.hasOwnProperty(studentId);
+            if (!enrolled) {
+                steps.push({
+                    name: 'Step 3: Template Matching',
+                    status: 'FAIL',
+                    details: `Student ID '${studentId}' not found in database`,
+                    pass: false
+                });
+                finalResult = 'DENIED';
+                reason = 'Student not enrolled in biometric system';
+                displayResults(studentId, steps, finalResult, reason);
+                return;
+            }
+            
+            const matchScore = simulateMatchScore(studentId, studentId);
+            const matchPass = matchScore >= 85;
+            steps.push({
+                name: 'Step 3: Template Matching',
+                status: matchPass ? 'PASS' : 'FAIL',
+                details: `Match Score: ${matchScore}/100 (threshold: 85) - ${students[studentId].name}`,
+                pass: matchPass
+            });
+            
+            if (!matchPass) {
+                finalResult = 'DENIED';
+                reason = 'Fingerprint does not match';
+                displayResults(studentId, steps, finalResult, reason);
+                return;
+            }
+            
+            // Step 4: Liveness Detection
+            const livenessPass = liveFinger;
+            steps.push({
+                name: 'Step 4: Liveness Detection',
+                status: livenessPass ? 'PASS' : 'FAIL',
+                details: livenessPass ? 'Live finger detected' : 'Spoof attempt detected (fake finger)',
+                pass: livenessPass
+            });
+            
+            if (!livenessPass) {
+                finalResult = 'DENIED';
+                reason = 'Liveness check failed - Spoof attempt';
+                displayResults(studentId, steps, finalResult, reason);
+                return;
+            }
+            
+            // Step 5: Account Status Check
+            const student = students[studentId];
+            const statusValid = student.status === 'active';
+            steps.push({
+                name: 'Step 5: Account Status Check',
+                status: statusValid ? 'PASS' : 'FAIL',
+                details: statusValid ? 'Account status: ACTIVE' : `Account status: ${student.status.toUpperCase()} - Attendance denied`,
+                pass: statusValid
+            });
+            
+            if (!statusValid) {
+                finalResult = 'DENIED';
+                reason = `Account is ${student.status} - Attendance denied`;
+                displayResults(studentId, steps, finalResult, reason, student);
+                return;
+            }
+            
+            // All checks passed
+            reason = 'All verification steps passed - Attendance allowed';
+            displayResults(studentId, steps, finalResult, reason, student);
+        }
+
+        function displayResults(studentId, steps, finalResult, reason, student = null) {
+            const resultContent = document.getElementById('resultContent');
+            
+            let html = `<div style="margin-bottom: 20px;"><strong>Student ID:</strong> ${studentId}`;
+            if (student) {
+                html += ` - ${student.name} (${student.department} Year ${student.year})`;
+            }
+            html += `</div>`;
+            
+            steps.forEach(step => {
+                html += `
+                    <div class="step ${step.pass ? 'pass' : 'fail'}">
+                        <div class="step-text">
+                            ${step.name}<br>
+                            <small style="font-weight: normal;">${step.details}</small>
+                        </div>
+                        <div class="step-status">${step.status === 'PASS' ? '✅' : '❌'} ${step.status}</div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                <div class="final-result ${finalResult === 'VERIFIED' ? 'success' : 'failure'}">
+                    ${finalResult === 'VERIFIED' ? '✅ ATTENDANCE ALLOWED' : '❌ ACCESS DENIED'}
+                    <div style="font-size: 0.8em; margin-top: 10px; font-weight: normal;">${reason}</div>
+                </div>
+            `;
+            
+            resultContent.innerHTML = html;
+            
+            // Update statistics
+            totalTests++;
+            if (finalResult === 'VERIFIED') {
+                passedTests++;
+            } else {
+                failedTests++;
+            }
+            updateStats();
+            
+            // Scroll to results
+            resultContent.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function runBatchTest(studentIds) {
+            const resultSection = document.getElementById('resultSection');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultContent = document.getElementById('resultContent');
+            
+            resultSection.classList.add('show');
+            resultTitle.textContent = `Batch Test Results (${studentIds.length} students)`;
+            resultContent.innerHTML = '';
+            
+            let html = '<h3 style="margin-bottom: 15px;">Testing Multiple Students...</h3>';
+            let batchPassed = 0;
+            let batchFailed = 0;
+            
+            studentIds.forEach(id => {
+                const student = students[id];
+                const qualityScore = simulateQualityScore(id, true);
+                const matchScore = simulateMatchScore(id, id);
+                const allPass = qualityScore >= 60 && matchScore >= 85 && student.status === 'active';
+                
+                if (allPass) batchPassed++;
+                else batchFailed++;
+                
+                html += `
+                    <div class="step ${allPass ? 'pass' : 'fail'}">
+                        <div class="step-text">
+                            <strong>${id}</strong> - ${student.name}<br>
+                            <small>Quality: ${qualityScore}/100, Match: ${matchScore}/100, Status: ${student.status.toUpperCase()}</small>
+                        </div>
+                        <div class="step-status">${allPass ? '✅ PASS' : '❌ FAIL'}</div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                <div class="final-result ${batchFailed === 0 ? 'success' : 'failure'}">
+                    Batch Results: ${batchPassed}/${studentIds.length} Passed
+                </div>
+            `;
+            
+            resultContent.innerHTML = html;
+            
+            totalTests++;
+            if (batchFailed === 0) {
+                passedTests++;
+            } else {
+                failedTests++;
+            }
+            updateStats();
+        }
+
+        function clearResults() {
+            document.getElementById('resultSection').classList.remove('show');
+        }
+
+        function updateStats() {
+            document.getElementById('totalTests').textContent = totalTests;
+            document.getElementById('passedTests').textContent = passedTests;
+            document.getElementById('failedTests').textContent = failedTests;
+            
+            const passRate = totalTests > 0 ? Math.round((passedTests / totalTests) * 100) : 0;
+            document.getElementById('passRate').textContent = passRate + '%';
+        }
+    </script>
+</body>
+</html>
