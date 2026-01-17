@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/kiosk/schoolhub.css">
+    <link rel="stylesheet" href="/kiosk/student-style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="screen-content">
+            <div class="portal-header">
+                <div class="portal-icon">🎓</div>
+                <h1 class="portal-title">Student Portal</h1>
+                <p class="portal-subtitle">View Your Attendance Records</p>
+            </div>
+            
+            <div class="login-box">
+                <div class="input-container">
+                    <label for="studentId" class="input-label">Student ID</label>
+                    <input 
+                        type="text" 
+                        id="studentId" 
+                        class="input-field monospace" 
+                        placeholder="STU001" 
+                        autocomplete="off"
+                    />
+                </div>
+                
+                <div class="input-container">
+                    <label for="studentPassword" class="input-label">Password</label>
+                    <input 
+                        type="password" 
+                        id="studentPassword" 
+                        class="input-field monospace" 
+                        placeholder="••••••" 
+                        autocomplete="off"
+                    />
+                </div>
+                
+                <div class="test-helper">
+                    💡 Test Login: <strong>STU001</strong> / Password: <strong>pass123</strong>
+                </div>
+                
+                <div class="status-message" id="loginStatus"></div>
+                
+                <div class="button-group">
+                    <button id="loginBtn" class="btn btn-primary btn-pill">
+                        <span class="btn-icon">🔓</span>
+                        Sign In
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="screen">
+        <div class="screen-content dashboard-content">
+            <div class="dashboard-header">
+                <div class="header-left">
+                    <div class="student-avatar">👤</div>
+                    <div class="student-info">
+                        <h1 class="dashboard-title" id="studentName">John Smith</h1>
+                        <p class="dashboard-subtitle">
+                            <span class="monospace" id="studentIdDisplay">STU001</span>
+                            <span class="separator">•</span>
+                            <span id="studentClass">Computer Science - Year 3</span>
+                            <span class="separator">•</span>
+                            <span id="studentSection">Section A</span>
+                        </p>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="btn btn-ghost btn-pill btn-sm">
+                    <span class="btn-icon">🚪</span>
+                    Logout
+                </button>
+            </div>
+
+            <!-- Overview Cards -->
+            <div class="stats-grid">
+                <div class="stat-card highlight">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value" id="attendancePercentage">0%</div>
+                    <div class="stat-label">Attendance Rate</div>
+                    <div class="stat-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-value" id="totalDays">0</div>
+                    <div class="stat-label">Total Days</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value" id="presentDays">0</div>
+                    <div class="stat-label">Present Days</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-value" id="absentDays">0</div>
+                    <div class="stat-label">Absent Days</div>
+                </div>
+            </div>
+
+            <!-- Quick Info -->
+            <div class="info-cards">
+                <div class="info-card">
+                    <div class="info-icon">🕐</div>
+                    <div class="info-content">
+                        <div class="info-label">Last Check-in</div>
+                        <div class="info-value" id="lastCheckin">--</div>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">⚡</div>
+                    <div class="info-content">
+                        <div class="info-label">Current Streak</div>
+                        <div class="info-value" id="currentStreak">0 days</div>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">🏆</div>
+                    <div class="info-content">
+                        <div class="info-label">Best Streak</div>
+                        <div class="info-value" id="bestStreak">0 days</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Calendar View -->
+            <div class="calendar-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span class="section-icon">📆</span>
+                        Attendance Calendar
+                    </h2>
+                    <div class="month-selector">
+                        <button id="prevMonthBtn" class="btn-icon-only">←</button>
+                        <span class="month-label" id="currentMonth">January 2026</span>
+                        <button id="nextMonthBtn" class="btn-icon-only">→</button>
+                    </div>
+                </div>
+                
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Calendar will be generated here -->
+                </div>
+                
+                <div class="calendar-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot present"></span>
+                        <span>Present</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot absent"></span>
+                        <span>Absent</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot future"></span>
+                        <span>Future/No Class</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="activity-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span class="section-icon">🕒</span>
+                        Recent Activity
+                    </h2>
+                    <button id="viewAllBtn" class="btn btn-ghost btn-pill btn-sm">
+                        View All
+                    </button>
+                </div>
+
+                <div class="activity-list" id="activityList">
+                    <!-- Activity items will be generated here -->
+                </div>
+            </div>
+
+            <!-- Detailed Records -->
+            <div class="records-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span class="section-icon">📋</span>
+                        Attendance Records
+                    </h2>
+                    <div class="section-actions">
+                        <select id="monthFilter" class="filter-select">
+                            <option value="all">All Time</option>
+                            <option value="current">This Month</option>
+                            <option value="last">Last Month</option>
+                        </select>
+                        <button id="downloadBtn" class="btn btn-ghost btn-pill btn-sm">
+                            <span class="btn-icon">📥</span>
+                            Download
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="records-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Day</th>
+                                <th>Check-in Time</th>
+                                <th>Status</th>
+                                <th>Verification</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody">
+                            <!-- Records will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p id="loadingText">Loading...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/kiosk/student.js"></script>
+</body>
+</html>

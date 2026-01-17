@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Attendance Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/kiosk/schoolhub.css">
+    <link rel="stylesheet" href="/kiosk/faculty-style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="screen-content">
+            <div class="portal-header">
+                <div class="portal-icon">👨‍🏫</div>
+                <h1 class="portal-title">Faculty Portal</h1>
+                <p class="portal-subtitle">Secure Attendance Management System</p>
+            </div>
+            
+            <div class="login-box">
+                <div class="input-container">
+                    <label for="facultyId" class="input-label">Faculty ID</label>
+                    <input 
+                        type="text" 
+                        id="facultyId" 
+                        class="input-field monospace" 
+                        placeholder="FAC001" 
+                        autocomplete="off"
+                    />
+                </div>
+                
+                <div class="input-container">
+                    <label for="facultyPin" class="input-label">PIN Code</label>
+                    <input 
+                        type="password" 
+                        id="facultyPin" 
+                        class="input-field monospace" 
+                        placeholder="••••" 
+                        autocomplete="off"
+                    />
+                </div>
+                
+                <div class="test-helper">
+                    💡 Test Login: <strong>FAC001</strong> / PIN: <strong>1234</strong>
+                </div>
+                
+                <div class="status-message" id="loginStatus"></div>
+                
+                <div class="button-group">
+                    <button id="loginBtn" class="btn btn-primary btn-pill">
+                        <span class="btn-icon">🔓</span>
+                        Sign In
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="screen">
+        <div class="screen-content dashboard-content">
+            <div class="dashboard-header">
+                <div class="header-left">
+                    <h1 class="dashboard-title">Attendance Dashboard</h1>
+                    <p class="dashboard-subtitle" id="facultyName">Welcome, Faculty</p>
+                </div>
+                <button id="logoutBtn" class="btn btn-ghost btn-pill btn-sm">
+                    <span class="btn-icon">🚪</span>
+                    Logout
+                </button>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="totalStudents">0</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value" id="presentToday">0</div>
+                    <div class="stat-label">Present Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-value" id="absentToday">0</div>
+                    <div class="stat-label">Absent Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value" id="attendanceRate">0%</div>
+                    <div class="stat-label">Attendance Rate</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-section">
+                <div class="filter-group">
+                    <label class="filter-label">Date Range</label>
+                    <div class="filter-row">
+                        <input type="date" id="dateFrom" class="filter-input">
+                        <span class="filter-separator">to</span>
+                        <input type="date" id="dateTo" class="filter-input">
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Search Student</label>
+                    <input 
+                        type="text" 
+                        id="searchStudent" 
+                        class="filter-input" 
+                        placeholder="Name or ID..."
+                    />
+                </div>
+                <button id="applyFiltersBtn" class="btn btn-primary btn-pill btn-sm">
+                    <span class="btn-icon">🔍</span>
+                    Apply Filters
+                </button>
+                <button id="clearFiltersBtn" class="btn btn-ghost btn-pill btn-sm">
+                    Clear
+                </button>
+            </div>
+
+            <!-- Records Table -->
+            <div class="records-section">
+                <div class="section-header">
+                    <h2 class="section-title">Attendance Records</h2>
+                    <div class="section-actions">
+                        <button id="exportBtn" class="btn btn-ghost btn-pill btn-sm">
+                            <span class="btn-icon">📥</span>
+                            Export CSV
+                        </button>
+                        <button id="refreshBtn" class="btn btn-ghost btn-pill btn-sm">
+                            <span class="btn-icon">🔄</span>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="records-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Verification</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody">
+                            <!-- Records will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <button id="prevPageBtn" class="btn btn-ghost btn-pill btn-sm" disabled>
+                        Previous
+                    </button>
+                    <span class="page-info" id="pageInfo">Page 1 of 1</span>
+                    <button id="nextPageBtn" class="btn btn-ghost btn-pill btn-sm" disabled>
+                        Next
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p id="loadingText">Loading...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/kiosk/faculty.js"></script>
+</body>
+</html>

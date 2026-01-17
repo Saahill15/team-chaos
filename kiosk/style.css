@@ -1,0 +1,964 @@
+/* ==========================================
+   Zero-Trust Kiosk UI - Responsive Design
+   Clean Professional Interface
+   ========================================== */
+
+:root {
+    /* --- SchoolHub Color System --- */
+    --primary: #6c7cff;        /* SchoolHub Primary */
+    --primary-hover: #5a6bef;  /* Darker primary */
+    --primary-dark: #4a5bcf;   /* Even darker */
+    --primary-soft: #e7eaff;   /* Soft primary bg */
+
+    /* --- Background Layers --- */
+    --bg-app: radial-gradient(circle at 20% 10%, #f7f4ff 0%, transparent 40%), radial-gradient(circle at 90% 80%, #e9f8ff 0%, transparent 45%), #eef1f8;
+    --bg-surface: #ffffff;     /* Pure White */
+    --bg-input: #f6f8fe;       /* Soft bg */
+    --bg-overlay: rgba(255, 255, 255, 0.95);
+
+    /* --- Typography --- */
+    --text-main: #2d2f3a;      /* SchoolHub text */
+    --text-muted: #8b90a5;     /* SchoolHub muted */
+    --text-inverse: #FFFFFF;
+
+    /* --- Feedback & Status --- */
+    --status-success: #10B981; /* Emerald 500 */
+    --bg-success: #D1FAE5;     /* Emerald 100 */
+    --status-error: #EF4444;   /* Red 500 */
+    --bg-error: #FEE2E2;       /* Red 100 */
+    --status-wait: #6c7cff;    /* Primary blue */
+
+    /* --- UI Details --- */
+    --border-subtle: #eef0f7;  /* SchoolHub border */
+    --shadow-card: 0 20px 60px rgba(40, 48, 72, 0.08);
+    --shadow-lg: 0 20px 60px rgba(40, 48, 72, 0.12);
+    --shadow-xl: 0 20px 60px rgba(40, 48, 72, 0.15);
+
+    /* --- Responsive Breakpoints --- */
+    --mobile-max: 640px;
+    --tablet-max: 1024px;
+}
+
+/* ==========================================
+   Anti-Tamper Base Styles
+   ========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    /* Disable text selection */
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    /* Disable drag */
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+}
+
+/* Allow selection only in input fields */
+input, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: "cv05", "cv11", "ss01", "tnum";
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* ==========================================
+   Screen Management
+   ========================================== */
+
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-app);
+    z-index: 100;
+    padding: 24px;
+}
+
+.screen.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.screen-content {
+    width: 90%;
+    max-width: 600px;
+    padding: 48px;
+    margin: auto;
+    text-align: center;
+    animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    min-height: min-content;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 32px 64px -12px rgba(0, 0, 0, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   Typography
+   ========================================== */
+
+.screen-content h1 {
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 12px;
+    letter-spacing: -0.8px;
+    text-transform: capitalize;
+}
+
+.screen-content p {
+    font-size: clamp(14px, 2vw, 16px);
+    color: var(--text-muted);
+    margin: 12px 0 24px 0;
+    line-height: 1.6;
+}
+
+.header {
+    margin-bottom: 20px;
+}
+
+/* ==========================================
+   Logo & Branding
+   ========================================== */
+
+.logo-icon {
+    font-size: 80px;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.brand-name {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+}
+
+.brand-subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* ==========================================
+   Instructions
+   ========================================== */
+
+.instruction-box {
+    background: linear-gradient(135deg, rgba(108, 124, 255, 0.1) 0%, rgba(118, 75, 162, 0.05) 100%);
+    border: 1px solid rgba(108, 124, 255, 0.2);
+    border-radius: 20px;
+    padding: 40px 30px;
+    margin: 24px 0;
+    backdrop-filter: blur(10px);
+}
+
+.instruction-icon {
+    font-size: 80px;
+    margin-bottom: 16px;
+}
+
+.instruction-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 12px;
+}
+
+.instruction-text {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+
+/* ==========================================
+   Buttons
+   ========================================== */
+
+.button-group {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 32px;
+}
+
+.btn {
+    padding: 14px 32px;
+    border: none;
+    border-radius: 12px;
+    font-size: clamp(14px, 2vw, 16px);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-family: 'Poppins', sans-serif;
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    min-height: 50px;
+    pointer-events: auto !important;
+    z-index: 10;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.2);
+    transition: left 0.3s ease;
+}
+
+.btn:active::before {
+    left: 100%;
+}
+
+.btn-large {
+    width: 100%;
+    max-width: 400px;
+    padding: 16px 40px;
+    font-size: 18px;
+    font-weight: 700;
+    min-height: 56px;
+    margin-top: 24px;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    z-index: 10 !important;
+}
+
+/* Primary Button */
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+    color: white;
+    border: 2px solid var(--primary);
+    box-shadow: 0 12px 24px -8px rgba(108, 124, 255, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -8px rgba(108, 124, 255, 0.4);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/* Secondary Button */
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--text-main);
+    border: 2px solid rgba(108, 124, 255, 0.2);
+    backdrop-filter: blur(20px);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(108, 124, 255, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-secondary:active {
+    transform: translateY(0);
+}
+
+/* Ghost Button */
+.btn-ghost {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+
+.btn-ghost:hover {
+    background: var(--primary-soft);
+    transform: translateY(-2px);
+}
+
+.btn-ghost:active {
+    transform: translateY(0);
+}
+
+/* Biometric Button */
+.btn-biometric {
+    background: linear-gradient(135deg, var(--status-success) 0%, #059669 100%);
+    color: white;
+    border: 2px solid var(--status-success);
+    position: relative;
+    overflow: visible;
+    box-shadow: 0 12px 24px -8px rgba(16, 185, 129, 0.3);
+}
+
+.btn-biometric::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    animation: pulse-ring 2s infinite;
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.5);
+        opacity: 0;
+    }
+}
+
+.btn-biometric::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s;
+}
+
+.btn-biometric:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -8px rgba(16, 185, 129, 0.4);
+}
+
+.btn-biometric:hover::after {
+    left: 100%;
+}
+
+.btn-biometric:active {
+    transform: translateY(0);
+}
+
+.btn-biometric.scanning {
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 12px 24px -8px rgba(16, 185, 129, 0.3); }
+    50% { box-shadow: 0 12px 24px -8px rgba(16, 185, 129, 0.6); }
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.btn:disabled::before {
+    display: none;
+}
+
+/* ==========================================
+   Input Fields
+   ========================================== */
+
+.input-section {
+    display: flex;
+    flex-direction: column;
+    margin: 24px 0;
+    text-align: left;
+}
+
+.input-section label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 8px;
+}
+
+.input-field,
+.input-field[type="text"],
+.input-field[type="number"] {
+    padding: 16px 20px;
+    border: 2px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.3s ease;
+    letter-spacing: 2px;
+}
+
+.input-field:focus,
+.input-field[type="text"]:focus,
+.input-field[type="number"]:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.input-field::placeholder,
+.input-field[type="text"]::placeholder,
+.input-field[type="number"]::placeholder {
+    color: var(--text-muted);
+    font-weight: 400;
+    letter-spacing: 1px;
+}
+
+/* ==========================================
+   Camera Container
+   ========================================== */
+
+.camera-container {
+    position: relative;
+    width: 100%;
+    max-width: 550px;
+    height: clamp(300px, 50vh, 420px);
+    margin: 24px auto;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+    border: 3px solid rgba(255, 255, 255, 0.2);
+}
+
+.camera-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+}
+
+.camera-box {
+    position: relative;
+    margin: 20px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+}
+
+.camera-box video {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    background: #000;
+    display: block;
+}
+
+.face-guide-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 250px;
+    pointer-events: none;
+}
+
+.face-oval {
+    position: absolute;
+    width: 180px;
+    height: 240px;
+    border: 3px solid rgba(255, 255, 255, 0.5);
+    border-radius: 50% 50% 45% 45%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.3); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.1); }
+}
+
+/* ==========================================
+   Status Messages
+   ========================================== */
+
+.status-message {
+    min-height: 30px;
+    padding: 16px 24px;
+    margin: 20px 0;
+    border-radius: 12px;
+    font-size: clamp(14px, 2.5vw, 15px);
+    font-weight: 600;
+    display: none;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.15);
+    animation: slideDown 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    line-height: 1.6;
+}
+
+.status-message.show {
+    display: block;
+}
+
+.status-message.error {
+    background: var(--bg-error);
+    border-color: var(--status-error);
+    color: #991B1B;
+}
+
+.status-message.success {
+    background: var(--bg-success);
+    border-color: var(--status-success);
+    color: #065F46;
+}
+
+.status-message.info {
+    background: #DBEAFE;
+    border-color: var(--status-wait);
+    color: #1E40AF;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   Result Screen
+   ========================================== */
+
+.result-container {
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.result-container.success {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%);
+    border: 2px solid rgba(16, 185, 129, 0.3);
+}
+
+.result-container.error {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+    border: 2px solid rgba(239, 68, 68, 0.3);
+}
+
+.result-container.warning {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.05) 100%);
+    border: 2px solid rgba(245, 158, 11, 0.3);
+}
+
+.result-icon {
+    font-size: 80px;
+    margin-bottom: 20px;
+}
+
+.result-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 12px;
+}
+
+.result-message {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin: 12px 0 24px 0;
+    line-height: 1.6;
+}
+
+.result-details {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(108, 124, 255, 0.2);
+    font-family: 'JetBrains Mono', monospace;
+    display: none;
+}
+
+/* ==========================================
+   Loading Overlay
+   ========================================== */
+
+#loadingOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#loadingOverlay.show {
+    display: flex;
+}
+
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid var(--primary-soft);
+    border-top: 4px solid var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+#loadingText {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+/* ==========================================
+   Responsive Design
+   ========================================== */
+
+@media (max-width: 640px) {
+    .screen-content {
+        width: 95%;
+        padding: 32px 24px;
+        margin: 20px auto;
+    }
+
+    .screen-content h1 {
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 12px 20px;
+    }
+
+    .button-group {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .input-field {
+        font-size: 16px;
+        padding: 14px 16px;
+    }
+
+    .camera-container {
+        height: 300px;
+        max-width: 100%;
+    }
+
+    .face-guide-container {
+        width: 160px;
+        height: 200px;
+    }
+
+    .face-oval {
+        width: 150px;
+        height: 190px;
+    }
+
+    .result-icon {
+        font-size: 60px;
+    }
+
+    .result-title {
+        font-size: 24px;
+    }
+
+    .logo-icon {
+        font-size: 60px;
+        margin-bottom: 12px;
+    }
+
+    .instruction-box {
+        padding: 30px 20px;
+    }
+
+    .instruction-icon {
+        font-size: 60px;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo-icon {
+        font-size: 80px;
+    }
+
+    .screen-content h1 {
+        font-size: 28px;
+    }
+
+    .instruction-box {
+        padding: 30px 20px;
+    }
+
+    .instruction-icon {
+        font-size: 60px;
+    }
+}
+
+/* ==========================================
+   Modal Styles
+   ========================================== */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease;
+}
+
+.modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 32px 96px -12px rgba(0, 0, 0, 0.3);
+    max-width: 600px;
+    width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideDown 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 32px 32px 20px;
+    border-bottom: 1px solid rgba(108, 124, 255, 0.1);
+}
+
+.modal-header h2 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 36px;
+    color: var(--text-sub);
+    cursor: pointer;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.modal-close:hover {
+    background: rgba(108, 124, 255, 0.1);
+    color: var(--text-main);
+}
+
+.modal-body {
+    padding: 32px;
+    min-height: 300px;
+}
+
+.modal-step {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-step.active {
+    display: block;
+}
+
+.modal-step h3 {
+    margin: 0 0 24px 0;
+    color: var(--text-main);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.modal-step input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid rgba(108, 124, 255, 0.2);
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: 'Poppins', sans-serif;
+    margin-bottom: 20px;
+    transition: border-color 0.2s ease;
+}
+
+.modal-step input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: rgba(108, 124, 255, 0.05);
+}
+
+.modal-step input::placeholder {
+    color: var(--text-disabled);
+}
+
+.modal-step .camera-box {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    background: black;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-step .camera-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.info-text {
+    color: var(--text-sub);
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.success-icon {
+    font-size: 80px;
+    text-align: center;
+    color: #2ecc71;
+    margin-bottom: 20px;
+    animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.modal-step button {
+    margin-top: 20px;
+}
+
+.modal-step .btn-secondary {
+    margin-left: 12px;
+}
+
+#studentNameDisplay {
+    color: var(--text-sub);
+    margin: 12px 0 0 0;
+}
+
+#successMessage {
+    color: #2ecc71;
+}

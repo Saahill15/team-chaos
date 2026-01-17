@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fingerprint Biometric Validator - Interactive Testing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #f5576c;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .test-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 1.1em;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+        
+        .options-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .option-box label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            margin: 0;
+        }
+        
+        .option-box input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #f5576c;
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .btn-primary:hover {
+            background: #e04455;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .quick-tests {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .quick-test-btn {
+            padding: 12px;
+            background: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            text-align: left;
+        }
+        
+        .quick-test-btn:hover {
+            background: #f5576c;
+            color: white;
+            border-color: #f5576c;
+        }
+        
+        .validation-steps {
+            margin-top: 30px;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #ddd;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.5s;
+        }
+        
+        .step.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .step.pass {
+            border-left-color: #27ae60;
+            background: #d5f4e6;
+        }
+        
+        .step.fail {
+            border-left-color: #e74c3c;
+            background: #fadbd8;
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .step-status {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .step-details {
+            color: #555;
+            margin-top: 10px;
+            font-size: 0.95em;
+        }
+        
+        .quality-bar {
+            width: 100%;
+            height: 30px;
+            background: #ecf0f1;
+            border-radius: 15px;
+            margin-top: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .quality-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #f39c12, #27ae60);
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .match-score {
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .result-box {
+            padding: 30px;
+            margin-top: 30px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .result-box.success {
+            background: #27ae60;
+            color: white;
+            display: block;
+        }
+        
+        .result-box.failure {
+            background: #e74c3c;
+            color: white;
+            display: block;
+        }
+        
+        .result-details {
+            margin-top: 15px;
+            font-size: 0.9em;
+            font-weight: normal;
+        }
+        
+        .fingerprint-animation {
+            width: 100px;
+            height: 100px;
+            margin: 20px auto;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="%23f5576c" stroke-width="3"/><path d="M30 50 Q40 30, 50 50 T70 50" fill="none" stroke="%23f5576c" stroke-width="2"/><path d="M35 55 Q45 40, 50 55 T65 55" fill="none" stroke="%23f5576c" stroke-width="2"/><path d="M40 60 Q47 50, 50 60 T60 60" fill="none" stroke="%23f5576c" stroke-width="2"/></svg>') no-repeat center;
+            background-size: contain;
+        }
+        
+        .scanning {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+        }
+        
+        .info-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #f5576c;
+        }
+        
+        .info-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👆 Fingerprint Biometric Validator</h1>
+            <p class="subtitle">Interactive Testing Interface</p>
+        </div>
+        
+        <div class="test-panel">
+            <div class="input-group">
+                <label for="studentId">Enter Student ID:</label>
+                <input type="text" id="studentId" placeholder="e.g., A101, A108, A999" 
+                       autocomplete="off" onkeypress="if(event.key==='Enter') validateFingerprint()">
+            </div>
+            
+            <div class="options-group">
+                <div class="option-box">
+                    <label>
+                        <input type="checkbox" id="goodScan" checked>
+                        Good Quality Scan
+                    </label>
+                </div>
+                <div class="option-box">
+                    <label>
+                        <input type="checkbox" id="liveFinger" checked>
+                        Live Finger Detected
+                    </label>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-primary" onclick="validateFingerprint()">🔍 Scan Fingerprint</button>
+                <button class="btn-secondary" onclick="clearResults()">🔄 Clear</button>
+                <button class="btn-secondary" onclick="showEnrolledStudents()">📋 View Enrolled</button>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <strong>Quick Tests:</strong>
+                <div class="quick-tests">
+                    <button class="quick-test-btn" onclick="testScenario('A101', true, true)">
+                        ✅ Valid Scan (A101)
+                    </button>
+                    <button class="quick-test-btn" onclick="testScenario('A102', false, true)">
+                        ⚠️ Poor Quality (A102)
+                    </button>
+                    <button class="quick-test-btn" onclick="testScenario('A105', true, false)">
+                        🚫 Fake Finger (A105)
+                    </button>
+                    <button class="quick-test-btn" onclick="testScenario('A999', true, true)">
+                        ❌ Not Enrolled (A999)
+                    </button>
+                </div>
+            </div>
+            
+            <div id="validationSteps" class="validation-steps"></div>
+            <div id="resultBox" class="result-box"></div>
+        </div>
+        
+        <div id="infoPanel" class="info-panel" style="display: none;">
+            <h2 style="color: #f5576c; margin-bottom: 15px;">📊 Validation Process</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-label">Quality Threshold</div>
+                    <div class="info-value">≥ 60/100</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Match Threshold</div>
+                    <div class="info-value">≥ 85/100</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Enrolled Students</div>
+                    <div class="info-value">20</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Validation Steps</div>
+                    <div class="info-value">5</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fingerprint Database (same as Python module)
+        const fingerprintDB = {
+            "A101": {name: "Alice Johnson", status: "active"},
+            "A102": {name: "Bob Smith", status: "active"},
+            "A103": {name: "Charlie Brown", status: "active"},
+            "A104": {name: "Diana Prince", status: "active"},
+            "A105": {name: "Eve Taylor", status: "active"},
+            "A106": {name: "Frank Miller", status: "active"},
+            "A107": {name: "Grace Lee", status: "active"},
+            "A108": {name: "Henry Davis", status: "suspended"},
+            "A109": {name: "Ivy Chen", status: "active"},
+            "A110": {name: "Jack Wilson", status: "active"},
+            "A111": {name: "Kate Moore", status: "active"},
+            "A112": {name: "Leo Anderson", status: "active"},
+            "A113": {name: "Maya Patel", status: "active"},
+            "A114": {name: "Noah White", status: "active"},
+            "A115": {name: "Olivia Black", status: "active"},
+            "A116": {name: "Paul Green", status: "active"},
+            "A117": {name: "Quinn Harris", status: "active"},
+            "A118": {name: "Rachel King", status: "active"},
+            "A119": {name: "Sam Turner", status: "active"},
+            "A120": {name: "Tina Scott", status: "active"}
+        };
+
+        function simulateQualityScore(studentId, isGoodScan) {
+            if (!isGoodScan) return 45;
+            
+            // Simulate consistent quality for same student
+            let hash = 0;
+            for (let i = 0; i < studentId.length; i++) {
+                hash = ((hash << 5) - hash) + studentId.charCodeAt(i);
+                hash = hash & hash;
+            }
+            return 70 + (Math.abs(hash) % 30);
+        }
+
+        function simulateMatchScore(studentId, enrolled) {
+            if (studentId === enrolled) {
+                let hash = 0;
+                for (let i = 0; i < studentId.length; i++) {
+                    hash = ((hash << 5) - hash) + studentId.charCodeAt(i);
+                }
+                return 95 + (Math.abs(hash) % 5);
+            }
+            return 15 + (Math.abs(studentId.charCodeAt(0) - enrolled.charCodeAt(0)) % 20);
+        }
+
+        function testScenario(id, goodScan, liveFinger) {
+            document.getElementById('studentId').value = id;
+            document.getElementById('goodScan').checked = goodScan;
+            document.getElementById('liveFinger').checked = liveFinger;
+            validateFingerprint();
+        }
+
+        function clearResults() {
+            document.getElementById('studentId').value = '';
+            document.getElementById('goodScan').checked = true;
+            document.getElementById('liveFinger').checked = true;
+            document.getElementById('validationSteps').innerHTML = '';
+            document.getElementById('resultBox').className = 'result-box';
+            document.getElementById('resultBox').style.display = 'none';
+        }
+
+        async function validateFingerprint() {
+            const idInput = document.getElementById('studentId').value.trim();
+            const goodScan = document.getElementById('goodScan').checked;
+            const liveFinger = document.getElementById('liveFinger').checked;
+            const stepsContainer = document.getElementById('validationSteps');
+            const resultBox = document.getElementById('resultBox');
+            
+            if (!idInput) {
+                alert('Please enter a student ID');
+                return;
+            }
+            
+            clearResults();
+            document.getElementById('studentId').value = idInput;
+            document.getElementById('goodScan').checked = goodScan;
+            document.getElementById('liveFinger').checked = liveFinger;
+            
+            let allPassed = true;
+            let failReason = '';
+            let matchScore = 0;
+            
+            // Step 1: Quality Check
+            const qualityScore = simulateQualityScore(idInput, goodScan);
+            const qualityPass = qualityScore >= 60;
+            
+            await addQualityStep(stepsContainer, qualityScore, qualityPass);
+            
+            if (!qualityPass) {
+                allPassed = false;
+                failReason = "Poor fingerprint quality - Please clean finger and retry";
+                showResult(resultBox, false, failReason, idInput);
+                return;
+            }
+            
+            // Step 2: Template Extraction
+            const extractionPass = qualityScore >= 60;
+            await addStep(stepsContainer, "Step 2: Template Extraction", extractionPass, 
+                extractionPass ? "Biometric features extracted successfully" : "Failed to extract features");
+            
+            if (!extractionPass) {
+                allPassed = false;
+                failReason = "Cannot extract fingerprint features";
+                showResult(resultBox, false, failReason, idInput);
+                return;
+            }
+            
+            // Step 3: Database Matching
+            const enrolled = fingerprintDB.hasOwnProperty(idInput);
+            
+            if (!enrolled) {
+                await addStep(stepsContainer, "Step 3: Template Matching", false, 
+                    `Student ID '${idInput}' not found in fingerprint database`);
+                allPassed = false;
+                failReason = "Student not enrolled in biometric system";
+                showResult(resultBox, false, failReason, idInput);
+                return;
+            }
+            
+            matchScore = simulateMatchScore(idInput, idInput);
+            const matchPass = matchScore >= 85;
+            
+            await addMatchStep(stepsContainer, matchScore, matchPass, fingerprintDB[idInput].name);
+            
+            if (!matchPass) {
+                allPassed = false;
+                failReason = "Fingerprint does not match enrolled template";
+                showResult(resultBox, false, failReason, idInput, fingerprintDB[idInput]);
+                return;
+            }
+            
+            // Step 4: Liveness Detection
+            const livenessPass = liveFinger;
+            await addStep(stepsContainer, "Step 4: Liveness Detection", livenessPass, 
+                livenessPass ? "Live finger detected" : "Spoof attempt detected (fake finger)");
+            
+            if (!livenessPass) {
+                allPassed = false;
+                failReason = "Liveness check failed - Possible spoof attempt";
+                showResult(resultBox, false, failReason, idInput, fingerprintDB[idInput]);
+                return;
+            }
+            
+            // Step 5: Account Status Check
+            const student = fingerprintDB[idInput];
+            const statusValid = student.status === "active";
+            await addStep(stepsContainer, "Step 5: Account Status Check", statusValid, 
+                statusValid ? "Account status: ACTIVE" : `Account status: ${student.status.toUpperCase()} - Attendance denied`);
+            
+            if (!statusValid) {
+                allPassed = false;
+                failReason = `Account is ${student.status} - Attendance denied`;
+                showResult(resultBox, false, failReason, idInput, fingerprintDB[idInput]);
+                return;
+            }
+            
+            // All checks passed
+            showResult(resultBox, true, "Fingerprint successfully verified - Attendance allowed", idInput, fingerprintDB[idInput], matchScore);
+        }
+
+        function addQualityStep(container, score, passed) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = `step ${passed ? 'pass' : 'fail'}`;
+                    
+                    const color = score >= 85 ? '#27ae60' : score >= 60 ? '#f39c12' : '#e74c3c';
+                    
+                    stepDiv.innerHTML = `
+                        <div class="step-header">
+                            <span class="step-title">Step 1: Quality Check</span>
+                            <span class="step-status">${passed ? '✅ PASS' : '❌ FAIL'}</span>
+                        </div>
+                        <div class="step-details">
+                            Quality Score: ${score}/100 (minimum: 60)
+                            <div class="quality-bar">
+                                <div class="quality-fill" style="width: ${score}%; background: ${color};">
+                                    ${score}%
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    container.appendChild(stepDiv);
+                    setTimeout(() => stepDiv.classList.add('show'), 50);
+                    resolve();
+                }, 500);
+            });
+        }
+
+        function addMatchStep(container, score, passed, name) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = `step ${passed ? 'pass' : 'fail'}`;
+                    
+                    const color = score >= 95 ? '#27ae60' : score >= 85 ? '#2ecc71' : '#e74c3c';
+                    
+                    stepDiv.innerHTML = `
+                        <div class="step-header">
+                            <span class="step-title">Step 3: Template Matching</span>
+                            <span class="step-status">${passed ? '✅ PASS' : '❌ FAIL'}</span>
+                        </div>
+                        <div class="step-details">
+                            Student: ${name}<br>
+                            Match Score: ${score}/100 (threshold: 85)
+                            <div class="quality-bar">
+                                <div class="quality-fill" style="width: ${score}%; background: ${color};">
+                                    ${score}%
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    container.appendChild(stepDiv);
+                    setTimeout(() => stepDiv.classList.add('show'), 50);
+                    resolve();
+                }, 500);
+            });
+        }
+
+        function addStep(container, title, passed, details) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = `step ${passed ? 'pass' : 'fail'}`;
+                    
+                    stepDiv.innerHTML = `
+                        <div class="step-header">
+                            <span class="step-title">${title}</span>
+                            <span class="step-status">${passed ? '✅ PASS' : '❌ FAIL'}</span>
+                        </div>
+                        <div class="step-details">${details}</div>
+                    `;
+                    
+                    container.appendChild(stepDiv);
+                    setTimeout(() => stepDiv.classList.add('show'), 50);
+                    resolve();
+                }, 500);
+            });
+        }
+
+        function showResult(resultBox, success, reason, id, student = null, matchScore = 0) {
+            setTimeout(() => {
+                resultBox.className = `result-box ${success ? 'success' : 'failure'}`;
+                
+                if (success) {
+                    const statusColor = student.status === 'active' ? '#d4edda' : '#f8d7da';
+                    const statusIcon = student.status === 'active' ? '✓' : '⚠️';
+                    resultBox.innerHTML = `
+                        <div>✅ ATTENDANCE ALLOWED</div>
+                        <div class="match-score" style="color: white;">${matchScore}% Match</div>
+                        <div class="result-details">
+                            <strong>Student:</strong> ${student.name} (${id})<br>
+                            <div style="background: ${statusColor}; padding: 8px; border-radius: 5px; margin: 10px 0; color: #333;">
+                                ${statusIcon} <strong>Account Status:</strong> ${student.status.toUpperCase()}
+                            </div>
+                            ✅ All verification steps passed<br>
+                            ✅ Attendance marked successfully
+                        </div>
+                    `;
+                } else {
+                    let info = student ? `<div style="margin: 15px 0;"><strong>Student:</strong> ${student.name}</div>` : '';
+                    
+                    resultBox.innerHTML = `
+                        <div>❌ VERIFICATION FAILED</div>
+                        ${info}
+                        <div class="result-details">${reason}</div>
+                    `;
+                }
+            }, 600);
+        }
+
+        function showEnrolledStudents() {
+            let studentList = '<h3 style="color: #f5576c;">Enrolled Students:</h3><div style="margin-top: 15px;">';
+            
+            Object.keys(fingerprintDB).sort().forEach(id => {
+                const s = fingerprintDB[id];
+                const statusColor = s.status === 'active' ? '#27ae60' : '#e74c3c';
+                studentList += `
+                    <div style="background: #f8f9fa; padding: 10px; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid ${statusColor};">
+                        <strong>${id}</strong> - ${s.name} - 
+                        <span style="color: ${statusColor}; font-weight: bold;">${s.status.toUpperCase()}</span>
+                    </div>
+                `;
+            });
+            
+            studentList += '</div>';
+            
+            const modal = document.createElement('div');
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;';
+            modal.innerHTML = `
+                <div style="background: white; padding: 30px; border-radius: 15px; max-width: 700px; max-height: 80vh; overflow-y: auto;">
+                    ${studentList}
+                    <button onclick="this.parentElement.parentElement.remove()" style="margin-top: 20px; padding: 10px 30px; background: #f5576c; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1em;">Close</button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Show info panel on load
+        setTimeout(() => {
+            document.getElementById('infoPanel').style.display = 'block';
+        }, 500);
+
+        // Focus input on load
+        document.getElementById('studentId').focus();
+    </script>
+</body>
+</html>

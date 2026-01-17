@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Student Attendance Kiosk</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/kiosk/style.css">
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="screen active">
+        <div class="screen-content">
+            <div class="header">
+                <h1>📱 Attendance Kiosk</h1>
+                <p>Quick & Secure Verification</p>
+            </div>
+            
+            <div class="steps-display">
+                <div class="step-box">
+                    <div class="step-num">1</div>
+                    <div class="step-label">Scan QR</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="step-box">
+                    <div class="step-num">2</div>
+                    <div class="step-label">Face</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="step-box">
+                    <div class="step-num">3</div>
+                    <div class="step-label">Verify</div>
+                </div>
+            </div>
+            
+            <button id="startBtn" class="btn btn-large">Start</button>
+        </div>
+    </div>
+
+    <!-- QR Code Screen -->
+    <div id="qrScreen" class="screen">
+        <div class="screen-content">
+            <div class="header">
+                <h1>Step 1: QR Code</h1>
+            </div>
+            
+            <!-- Camera View -->
+            <div id="qrCameraContainer" class="camera-box" style="display: none;">
+                <video id="qrVideo" playsinline autoplay></video>
+                <canvas id="qrCanvas" style="display: none;"></canvas>
+                <div class="scan-overlay">
+                    <div class="scan-frame"></div>
+                </div>
+            </div>
+            
+            <!-- Manual Input -->
+            <div class="input-section">
+                <label>Student ID</label>
+                <input 
+                    type="text" 
+                    id="qrInput" 
+                    placeholder="e.g., A101"
+                    autocomplete="off"
+                />
+            </div>
+            
+            <div class="info-box">Test: A101, A102, A103, A104, A105</div>
+            <div id="qrStatus" class="status-message"></div>
+            
+            <div class="button-group">
+                <button id="qrScanBtn" class="btn btn-primary">📷 Scan</button>
+                <button id="qrCancelBtn" class="btn btn-secondary">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Face Recognition Screen -->
+    <div id="faceScreen" class="screen">
+        <div class="screen-content">
+            <div class="header">
+                <h1>Step 2: Face Verification</h1>
+            </div>
+            
+            <div class="camera-box">
+                <video id="faceVideo" playsinline autoplay></video>
+                <canvas id="faceCanvas" style="display: none;"></canvas>
+                <div class="face-guide-container">
+                    <div class="face-oval"></div>
+                </div>
+            </div>
+            
+            <div id="faceStatus" class="status-message"></div>
+            
+            <div class="button-group">
+                <button id="faceCancelBtn" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fingerprint Screen -->
+    <div id="fingerprintScreen" class="screen">
+        <div class="screen-content">
+            <div class="header">
+                <h1>Step 3: Fingerprint Code</h1>
+            </div>
+            
+            <div class="input-section">
+                <label>Enter Code</label>
+                <input 
+                    type="text" 
+                    id="fingerprintInput" 
+                    placeholder="0000"
+                    autocomplete="off"
+                    inputmode="numeric"
+                />
+            </div>
+            
+            <div id="fingerprintStatus" class="status-message"></div>
+            
+            <div class="button-group">
+                <button id="fingerprintSubmitBtn" class="btn btn-primary">✓ Submit</button>
+                <button id="fingerprintCancelBtn" class="btn btn-secondary">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultScreen" class="screen">
+        <div class="screen-content result-content">
+            <div class="result-icon">✓</div>
+            <h2 id="resultTitle">Verified</h2>
+            <p id="resultMessage">Attendance marked successfully</p>
+            <div id="resultDetails" class="result-details"></div>
+            
+            <button id="resetBtn" class="btn btn-large">Next Student</button>
+        </div>
+    </div>
+
+    <!-- Attendance Modal -->
+    <div id="attendanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Student Attendance</h2>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Step 1: QR/ID Input -->
+                <div id="modalStep1" class="modal-step active">
+                    <h3>Step 1: Student ID</h3>
+                    <input type="text" id="modalStudentId" placeholder="Enter Student ID (e.g., A101)" autocomplete="off">
+                    <button id="modalStep1Next" class="btn btn-primary">Next</button>
+                </div>
+                
+                <!-- Step 2: Face Verification -->
+                <div id="modalStep2" class="modal-step">
+                    <h3>Step 1: Scan QR Code</h3>
+                    <div class="camera-box">
+                        <video id="modalFaceVideo" playsinline autoplay style="max-width: 100%; border-radius: 12px;"></video>
+                    </div>
+                    <p id="modalStep2Status" class="info-text">Position camera at QR code</p>
+                    <button id="modalStep2Capture" class="btn btn-primary">📸 Scanning</button>
+                    <button id="modalStep2Back" class="btn btn-secondary">Back</button>
+                </div>
+                
+                <!-- Step 3: Fingerprint -->
+                <div id="modalStep3" class="modal-step">
+                    <h3>Step 3: Fingerprint Code</h3>
+                    <input type="text" id="modalFingerprintCode" placeholder="Enter fingerprint code" autocomplete="off">
+                    <button id="modalStep3Submit" class="btn btn-primary">Verify</button>
+                    <button id="modalStep3Back" class="btn btn-secondary">Back</button>
+                </div>
+                
+                <!-- Success -->
+                <div id="modalSuccess" class="modal-step">
+                    <div class="success-icon">✓</div>
+                    <h3 id="successMessage">Attendance Recorded!</h3>
+                    <p id="studentNameDisplay"></p>
+                    <button id="modalDone" class="btn btn-large">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p id="loadingText">Processing...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="/kiosk/camera.js"></script>
+    <script src="/kiosk/modal.js"></script>
+    <script src="/kiosk/app.js"></script>
+</body>
+</html>

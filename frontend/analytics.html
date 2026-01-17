@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESS - Analytics Dashboard</title>
+    <link rel="stylesheet" href="css/analytics.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1>📊 TESS Analytics Dashboard</h1>
+                <p class="subtitle">Team Chaos - Analytics & Reporting</p>
+            </div>
+            <div class="header-right">
+                <span id="currentDate"></span>
+                <button class="btn-refresh" onclick="refreshDashboard()">🔄 Refresh</button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-navigation">
+            <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
+            <button class="tab-btn" onclick="showTab('student')">Student Analytics</button>
+            <button class="tab-btn" onclick="showTab('course')">Course Analytics</button>
+            <button class="tab-btn" onclick="showTab('anomalies')">Anomaly Detection</button>
+            <button class="tab-btn" onclick="showTab('reports')">Reports</button>
+        </nav>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon">👥</div>
+                    <div class="metric-info">
+                        <h3>Total Students</h3>
+                        <p class="metric-value" id="totalStudents">-</p>
+                        <span class="metric-change positive">+2.5%</span>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">📚</div>
+                    <div class="metric-info">
+                        <h3>Active Courses</h3>
+                        <p class="metric-value" id="totalCourses">-</p>
+                        <span class="metric-change neutral">Same</span>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">✅</div>
+                    <div class="metric-info">
+                        <h3>Avg Attendance</h3>
+                        <p class="metric-value" id="avgAttendance">-</p>
+                        <span class="metric-change positive">+3.2%</span>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">⚠️</div>
+                    <div class="metric-info">
+                        <h3>At-Risk Students</h3>
+                        <p class="metric-value" id="atRiskStudents">-</p>
+                        <span class="metric-change negative">+4</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Attendance Trend (Last 30 Days)</h3>
+                    <canvas id="attendanceTrendChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Attendance Distribution</h3>
+                    <canvas id="attendanceDistributionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="recent-activity">
+                <h3>Recent Activity</h3>
+                <div id="activityList" class="activity-list">
+                    <!-- Activity items will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Analytics Tab -->
+        <div id="student" class="tab-content">
+            <div class="search-section">
+                <h3>Student Attendance Analysis</h3>
+                <div class="search-controls">
+                    <input type="text" id="studentSearchInput" placeholder="Enter Student ID or Name" class="search-input">
+                    <button class="btn-primary" onclick="searchStudent()">Search</button>
+                </div>
+            </div>
+
+            <div id="studentResults" class="results-section" style="display: none;">
+                <div class="student-profile">
+                    <div class="profile-header">
+                        <div class="profile-avatar" id="studentAvatar">👤</div>
+                        <div class="profile-info">
+                            <h2 id="studentName">-</h2>
+                            <p id="studentId">-</p>
+                            <p id="studentDepartment">-</p>
+                        </div>
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Overall Attendance</span>
+                                <span class="stat-value" id="studentOverallAttendance">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Weekly Attendance Trend</h3>
+                        <canvas id="studentTrendChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Course-wise Attendance</h3>
+                        <canvas id="studentCoursesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <h3>Attendance Records</h3>
+                    <table class="data-table" id="studentAttendanceTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Course</th>
+                                <th>Status</th>
+                                <th>Time</th>
+                                <th>Verification Method</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentAttendanceTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Analytics Tab -->
+        <div id="course" class="tab-content">
+            <div class="search-section">
+                <h3>Course Attendance Analysis</h3>
+                <div class="search-controls">
+                    <select id="courseSelect" class="search-input">
+                        <option value="">Select a Course</option>
+                        <!-- Populated by JavaScript -->
+                    </select>
+                    <button class="btn-primary" onclick="analyzeCourse()">Analyze</button>
+                </div>
+            </div>
+
+            <div id="courseResults" class="results-section" style="display: none;">
+                <div class="course-header">
+                    <h2 id="courseName">-</h2>
+                    <p id="courseCode">-</p>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card small">
+                        <h4>Total Sessions</h4>
+                        <p class="metric-value" id="courseTotalSessions">-</p>
+                    </div>
+                    <div class="metric-card small">
+                        <h4>Avg Attendance Rate</h4>
+                        <p class="metric-value" id="courseAvgRate">-</p>
+                    </div>
+                    <div class="metric-card small">
+                        <h4>Total Students</h4>
+                        <p class="metric-value" id="courseTotalStudents">-</p>
+                    </div>
+                    <div class="metric-card small">
+                        <h4>Defaulters</h4>
+                        <p class="metric-value" id="courseDefaulters">-</p>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Session-wise Attendance</h3>
+                        <canvas id="courseSessionChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Student Performance Distribution</h3>
+                        <canvas id="courseDistributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Anomaly Detection Tab -->
+        <div id="anomalies" class="tab-content">
+            <div class="anomaly-section">
+                <div class="section-header">
+                    <h3>🔍 Anomaly Detection & Security Alerts</h3>
+                    <button class="btn-secondary" onclick="scanAnomalies()">Run Scan</button>
+                </div>
+
+                <div class="anomaly-filters">
+                    <label>
+                        <input type="checkbox" id="filterCritical" checked> Critical
+                    </label>
+                    <label>
+                        <input type="checkbox" id="filterWarning" checked> Warnings
+                    </label>
+                    <label>
+                        <input type="checkbox" id="filterInfo" checked> Informational
+                    </label>
+                </div>
+
+                <div id="anomalyList" class="anomaly-list">
+                    <!-- Sample Anomaly Cards -->
+                    <div class="anomaly-card critical">
+                        <div class="anomaly-header">
+                            <span class="anomaly-badge">🚨 Critical</span>
+                            <span class="anomaly-time">2 hours ago</span>
+                        </div>
+                        <h4>Potential Proxy Attendance Detected</h4>
+                        <p>Student ID: STU12345 - Low facial recognition confidence (68%)</p>
+                        <div class="anomaly-actions">
+                            <button class="btn-small">View Details</button>
+                            <button class="btn-small">Flag for Review</button>
+                        </div>
+                    </div>
+
+                    <div class="anomaly-card warning">
+                        <div class="anomaly-header">
+                            <span class="anomaly-badge">⚠️ Warning</span>
+                            <span class="anomaly-time">5 hours ago</span>
+                        </div>
+                        <h4>Sudden Attendance Drop</h4>
+                        <p>Student ID: STU67890 - Attendance dropped from 92% to 65% in 2 weeks</p>
+                        <div class="anomaly-actions">
+                            <button class="btn-small">View Details</button>
+                            <button class="btn-small">Notify Faculty</button>
+                        </div>
+                    </div>
+
+                    <div class="anomaly-card info">
+                        <div class="anomaly-header">
+                            <span class="anomaly-badge">ℹ️ Info</span>
+                            <span class="anomaly-time">1 day ago</span>
+                        </div>
+                        <h4>Consistent Late Arrival Pattern</h4>
+                        <p>Student ID: STU11223 - Late for 7 consecutive sessions</p>
+                        <div class="anomaly-actions">
+                            <button class="btn-small">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content">
+            <div class="reports-section">
+                <h3>📄 Generate Reports</h3>
+
+                <div class="report-types">
+                    <div class="report-card">
+                        <h4>Student Report</h4>
+                        <p>Individual student attendance report</p>
+                        <input type="text" placeholder="Student ID" id="reportStudentId" class="report-input">
+                        <div class="report-actions">
+                            <button class="btn-primary" onclick="generateReport('student', 'pdf')">PDF</button>
+                            <button class="btn-secondary" onclick="generateReport('student', 'csv')">CSV</button>
+                            <button class="btn-secondary" onclick="generateReport('student', 'json')">JSON</button>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <h4>Course Report</h4>
+                        <p>Course-wise attendance analysis</p>
+                        <select id="reportCourseId" class="report-input">
+                            <option value="">Select Course</option>
+                        </select>
+                        <div class="report-actions">
+                            <button class="btn-primary" onclick="generateReport('course', 'pdf')">PDF</button>
+                            <button class="btn-secondary" onclick="generateReport('course', 'csv')">CSV</button>
+                            <button class="btn-secondary" onclick="generateReport('course', 'json')">JSON</button>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <h4>Defaulters List</h4>
+                        <p>Students below attendance threshold</p>
+                        <input type="number" placeholder="Threshold (%)" value="75" id="reportThreshold" class="report-input">
+                        <div class="report-actions">
+                            <button class="btn-primary" onclick="generateReport('defaulters', 'pdf')">PDF</button>
+                            <button class="btn-secondary" onclick="generateReport('defaulters', 'csv')">CSV</button>
+                            <button class="btn-secondary" onclick="generateReport('defaulters', 'json')">JSON</button>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <h4>Weekly Summary</h4>
+                        <p>7-day attendance overview</p>
+                        <select id="reportDepartment" class="report-input">
+                            <option value="">All Departments</option>
+                        </select>
+                        <div class="report-actions">
+                            <button class="btn-primary" onclick="generateReport('weekly', 'pdf')">PDF</button>
+                            <button class="btn-secondary" onclick="generateReport('weekly', 'csv')">CSV</button>
+                            <button class="btn-secondary" onclick="generateReport('weekly', 'json')">JSON</button>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <h4>Department Report</h4>
+                        <p>Comprehensive department statistics</p>
+                        <select id="reportDeptId" class="report-input">
+                            <option value="">Select Department</option>
+                        </select>
+                        <div class="report-actions">
+                            <button class="btn-primary" onclick="generateReport('department', 'pdf')">PDF</button>
+                            <button class="btn-secondary" onclick="generateReport('department', 'csv')">CSV</button>
+                            <button class="btn-secondary" onclick="generateReport('department', 'json')">JSON</button>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <h4>Anomaly Report</h4>
+                        <p>Detected anomalies and security alerts</p>
+                        <input type="date" id="reportStartDate" class="report-input">
+                        <input type="date" id="reportEndDate" class="report-input">
+                        <div class="report-actions">
+                            <button class="btn-primary" onclick="generateReport('anomaly', 'pdf')">PDF</button>
+                            <button class="btn-secondary" onclick="generateReport('anomaly', 'json')">JSON</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-reports">
+                    <h4>Recent Reports</h4>
+                    <div id="recentReportsList" class="reports-list">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/analytics.js"></script>
+</body>
+</html>

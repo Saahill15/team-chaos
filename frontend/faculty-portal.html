@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Portal - TESS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        .topbar {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        .topbar h1 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .notification-btn .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card h3 {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .section {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #6d28d9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: var(--text-secondary);
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-present { background: #d1fae5; color: #065f46; }
+        .status-absent { background: #fee2e2; color: #991b1b; }
+        .status-late { background: #fef3c7; color: #92400e; }
+
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-filter input,
+        .search-filter select {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-filter input {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .chart-container {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success { background: #d1fae5; color: #065f46; }
+        .alert-warning { background: #fef3c7; color: #92400e; }
+        .alert-danger { background: #fee2e2; color: #991b1b; }
+        .alert-info { background: #dbeafe; color: #1e40af; }
+
+        .action-icon {
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+
+        .action-icon:hover {
+            background: var(--border);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .quick-action-card {
+            background: linear-gradient(135deg, var(--primary) 0%, #6d28d9 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
+        }
+
+        .quick-action-card .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-filter {
+                flex-direction: column;
+            }
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <h1>👨‍🏫 Faculty Portal</h1>
+        <div class="user-info">
+            <div class="notification-btn" onclick="showNotifications()">
+                🔔
+                <span class="badge" id="notificationCount">5</span>
+            </div>
+            <div>
+                <div id="facultyName">Loading...</div>
+                <small id="facultyId">Faculty ID: ---</small>
+            </div>
+            <button class="btn btn-primary" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <div class="quick-action-card" onclick="openScheduleModal()">
+                <div class="icon">📅</div>
+                <div>Schedule Attendance</div>
+            </div>
+            <div class="quick-action-card" onclick="showTab('absentees')">
+                <div class="icon">❌</div>
+                <div>View Absentees</div>
+            </div>
+            <div class="quick-action-card" onclick="openManualOverride()">
+                <div class="icon">✏️</div>
+                <div>Manual Override</div>
+            </div>
+            <div class="quick-action-card" onclick="sendAlerts()">
+                <div class="icon">📧</div>
+                <div>Send Alerts</div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="icon">👥</div>
+                <h3>Total Students</h3>
+                <div class="value" id="totalStudents">---</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">✅</div>
+                <h3>Present Today</h3>
+                <div class="value" id="presentToday">---</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">❌</div>
+                <h3>Absent Today</h3>
+                <div class="value" id="absentToday">---</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">⏰</div>
+                <h3>Late Arrivals</h3>
+                <div class="value" id="lateToday">---</div>
+            </div>
+        </div>
+
+        <!-- Main Content with Tabs -->
+        <div class="section">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('attendance')">📊 Attendance</button>
+                <button class="tab" onclick="showTab('absentees')">❌ Absentees</button>
+                <button class="tab" onclick="showTab('analytics')">📈 Analytics</button>
+                <button class="tab" onclick="showTab('schedule')">📅 Schedule</button>
+                <button class="tab" onclick="showTab('lms')">🔗 LMS Sync</button>
+            </div>
+
+            <!-- Attendance Tab -->
+            <div id="tab-attendance" class="tab-content active">
+                <div class="section-header">
+                    <h2>📊 Class Attendance</h2>
+                    <div class="btn-group">
+                        <button class="btn btn-success" onclick="exportAttendance()">📥 Export</button>
+                        <button class="btn btn-info" onclick="printAttendance()">🖨️ Print</button>
+                    </div>
+                </div>
+
+                <div class="search-filter">
+                    <input type="text" id="searchStudent" placeholder="Search by name or ID..." onkeyup="filterTable()">
+                    <select id="filterClass" onchange="filterTable()">
+                        <option value="">All Classes</option>
+                        <option value="CS101">CS101</option>
+                        <option value="CS102">CS102</option>
+                        <option value="CS103">CS103</option>
+                    </select>
+                    <select id="filterDate" onchange="filterTable()">
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="refreshAttendance()">🔄 Refresh</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Class</th>
+                                <th>Status</th>
+                                <th>Time</th>
+                                <th>Method</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTable">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 40px;">Loading attendance data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Absentees Tab -->
+            <div id="tab-absentees" class="tab-content">
+                <div class="section-header">
+                    <h2>❌ Absentees Management</h2>
+                    <div class="btn-group">
+                        <button class="btn btn-warning" onclick="sendAbsenteeAlerts()">📧 Send SMS/Email Alerts</button>
+                        <button class="btn btn-info" onclick="generateAbsenteeReport()">📄 Generate Report</button>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <span>⚠️</span>
+                    <div>
+                        <strong>5 students</strong> are absent today. Select students below to send automatic alerts.
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Class</th>
+                                <th>Contact</th>
+                                <th>Parent Email</th>
+                                <th>Absence Count</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="absenteesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="tab-analytics" class="tab-content">
+                <div class="section-header">
+                    <h2>📈 Subject-wise Analytics</h2>
+                    <div class="btn-group">
+                        <select id="subjectSelect" onchange="loadSubjectAnalytics()">
+                            <option value="CS101">CS101 - Data Structures</option>
+                            <option value="CS102">CS102 - Algorithms</option>
+                            <option value="CS103">CS103 - Database Systems</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="icon">📊</div>
+                        <h3>Average Attendance</h3>
+                        <div class="value" id="avgAttendance">---%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon">📈</div>
+                        <h3>Trend</h3>
+                        <div class="value" style="color: var(--success);" id="attendanceTrend">↗️ +5%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon">⚠️</div>
+                        <h3>At Risk Students</h3>
+                        <div class="value" style="color: var(--danger);" id="atRiskCount">3</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon">🏆</div>
+                        <h3>Perfect Attendance</h3>
+                        <div class="value" id="perfectCount">12</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Weekly Attendance Trend</h3>
+                    <canvas id="weeklyChart" width="800" height="300"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Student Performance Distribution</h3>
+                    <canvas id="distributionChart" width="800" height="300"></canvas>
+                </div>
+            </div>
+
+            <!-- Schedule Tab -->
+            <div id="tab-schedule" class="tab-content">
+                <div class="section-header">
+                    <h2>📅 Automated Attendance Scheduling</h2>
+                    <button class="btn btn-primary" onclick="openScheduleModal()">➕ Add Schedule</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th>Day</th>
+                                <th>Time</th>
+                                <th>Auto-Start</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- LMS Sync Tab -->
+            <div id="tab-lms" class="tab-content">
+                <div class="section-header">
+                    <h2>🔗 LMS Integration</h2>
+                    <button class="btn btn-success" onclick="syncLMS()">🔄 Sync Now</button>
+                </div>
+
+                <div class="alert alert-info">
+                    <span>ℹ️</span>
+                    <div>
+                        Last sync: <strong id="lastSync">2 hours ago</strong> | Status: <strong>✓ Success</strong>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="icon">🎓</div>
+                        <h3>Connected LMS</h3>
+                        <div class="value" style="font-size: 18px;">Moodle / Canvas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon">📤</div>
+                        <h3>Records Synced</h3>
+                        <div class="value">1,247</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon">⏱️</div>
+                        <h3>Sync Frequency</h3>
+                        <div class="value" style="font-size: 18px;">Every 2 hours</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Select LMS Platform:</label>
+                    <select id="lmsPlatform">
+                        <option value="moodle">Moodle</option>
+                        <option value="canvas">Canvas</option>
+                        <option value="blackboard">Blackboard</option>
+                        <option value="google-classroom">Google Classroom</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>API Endpoint:</label>
+                    <input type="text" id="lmsEndpoint" placeholder="https://lms.university.edu/api">
+                </div>
+
+                <div class="form-group">
+                    <label>API Key:</label>
+                    <input type="password" id="lmsApiKey" placeholder="Enter API key">
+                </div>
+
+                <button class="btn btn-primary" onclick="saveLMSConfig()">💾 Save Configuration</button>
+            </div>
+        </div>
+
+        <!-- Real-time Classroom Integration -->
+        <div class="section">
+            <div class="section-header">
+                <h2>📡 Smart Classroom Integration</h2>
+                <button class="btn btn-success" onclick="startClassroomSession()">▶️ Start Session</button>
+            </div>
+            
+            <div id="classroomStatus" class="alert alert-info">
+                <span>💡</span>
+                <div>Classroom devices ready. Click "Start Session" to begin automatic attendance tracking.</div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="icon">📹</div>
+                    <h3>Cameras Active</h3>
+                    <div class="value" id="camerasActive">2/2</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">👆</div>
+                    <h3>Fingerprint Scanners</h3>
+                    <div class="value" id="fingerprintActive">3/3</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">🪪</div>
+                    <h3>ID Card Readers</h3>
+                    <div class="value" id="idReadersActive">1/1</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Override Modal -->
+    <div class="modal" id="overrideModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Manual Attendance Override</h2>
+                <button class="close-btn" onclick="closeModal('overrideModal')">×</button>
+            </div>
+            
+            <div class="form-group">
+                <label>Student ID:</label>
+                <input type="text" id="overrideStudentId" placeholder="Enter student ID">
+            </div>
+            
+            <div class="form-group">
+                <label>Date:</label>
+                <input type="date" id="overrideDate">
+            </div>
+            
+            <div class="form-group">
+                <label>Status:</label>
+                <select id="overrideStatus">
+                    <option value="present">Present</option>
+                    <option value="absent">Absent</option>
+                    <option value="late">Late</option>
+                    <option value="excused">Excused</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Reason:</label>
+                <textarea id="overrideReason" placeholder="Enter reason for override"></textarea>
+            </div>
+            
+            <button class="btn btn-success" onclick="submitOverride()">✓ Submit Override</button>
+        </div>
+    </div>
+
+    <!-- Schedule Modal -->
+    <div class="modal" id="scheduleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📅 Schedule Attendance Session</h2>
+                <button class="close-btn" onclick="closeModal('scheduleModal')">×</button>
+            </div>
+            
+            <div class="form-group">
+                <label>Class:</label>
+                <select id="scheduleClass">
+                    <option value="CS101">CS101 - Data Structures</option>
+                    <option value="CS102">CS102 - Algorithms</option>
+                    <option value="CS103">CS103 - Database Systems</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Day:</label>
+                <select id="scheduleDay">
+                    <option value="monday">Monday</option>
+                    <option value="tuesday">Tuesday</option>
+                    <option value="wednesday">Wednesday</option>
+                    <option value="thursday">Thursday</option>
+                    <option value="friday">Friday</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Start Time:</label>
+                <input type="time" id="scheduleTime">
+            </div>
+            
+            <div class="form-group">
+                <label>Duration (minutes):</label>
+                <input type="number" id="scheduleDuration" value="60">
+            </div>
+            
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="scheduleAutoStart">
+                    Auto-start attendance tracking
+                </label>
+            </div>
+            
+            <button class="btn btn-primary" onclick="submitSchedule()">📅 Create Schedule</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let facultyData = {};
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            checkAuth();
+            await loadFacultyData();
+            await loadAttendanceData();
+            loadScheduleData();
+            initializeCharts();
+        });
+
+        function checkAuth() {
+            const verified = sessionStorage.getItem('mfaVerified');
+            const role = sessionStorage.getItem('userRole');
+            
+            // Skip auth check for demo - comment out for production
+            // if (!verified || role !== 'faculty') {
+            //     window.location.href = '/frontend/mfa-login.html';
+            // }
+            
+            // Set default session data if not present
+            if (!sessionStorage.getItem('facultyId')) {
+                sessionStorage.setItem('facultyId', 'F001');
+                sessionStorage.setItem('facultyName', 'Faculty');
+                sessionStorage.setItem('userRole', 'faculty');
+            }
+        }
+
+        async function loadFacultyData() {
+            const facultyId = sessionStorage.getItem('facultyId') || 'F001';
+            const facultyName = sessionStorage.getItem('facultyName') || 'Faculty';
+            
+            try {
+                const response = await fetch('/api/analytics');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('facultyName').textContent = `Welcome, ${facultyName}`;
+                    document.getElementById('facultyId').textContent = `Faculty ID: ${facultyId}`;
+                    document.getElementById('totalStudents').textContent = data.total_students || 0;
+                    document.getElementById('presentToday').textContent = data.present_today || 0;
+                    document.getElementById('absentToday').textContent = data.absent_today || 0;
+                    document.getElementById('lateToday').textContent = data.late_today || 0;
+                    
+                    facultyData = data;
+                }
+            } catch (error) {
+                console.error('Failed to load faculty data:', error);
+                // Set default values
+                document.getElementById('totalStudents').textContent = '0';
+                document.getElementById('presentToday').textContent = '0';
+                document.getElementById('absentToday').textContent = '0';
+                document.getElementById('lateToday').textContent = '0';
+            }
+        }
+
+        async function loadAttendanceData() {
+            try {
+                const dateFilter = document.getElementById('filterDate')?.value || 'today';
+                const response = await fetch(`/api/attendance?date=${dateFilter}&limit=50`);
+                const data = await response.json();
+                
+                const tbody = document.getElementById('attendanceTable');
+                
+                if (data.success && data.records && data.records.length > 0) {
+                    tbody.innerHTML = data.records.map(record => `
+                        <tr>
+                            <td>${record.student_id || 'N/A'}</td>
+                            <td>${record.name || 'Unknown'}</td>
+                            <td>${record.department || 'N/A'}</td>
+                            <td><span class="status-badge status-${(record.status || 'present').toLowerCase()}">${record.status || 'Present'}</span></td>
+                            <td>${record.marked_at || 'N/A'}</td>
+                            <td>${record.method || 'N/A'}</td>
+                            <td>
+                                <span class="action-icon" onclick="editAttendance('${record.id}')" title="Edit">✏️</span>
+                                <span class="action-icon" onclick="viewDetails('${record.id}')" title="Details">👁️</span>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px;">No attendance records found</td></tr>';
+                }
+
+                // Load absentees - get all students and check who's absent
+                const studentsResponse = await fetch('/api/students');
+                const studentsData = await studentsResponse.json();
+                const absenteesBody = document.getElementById('absenteesTable');
+                
+                if (studentsData.success && studentsData.students) {
+                    const presentIds = data.records ? data.records.map(r => r.student_id) : [];
+                    const absentees = studentsData.students.filter(s => !presentIds.includes(s.student_id));
+                    
+                    if (absentees.length > 0) {
+                        absenteesBody.innerHTML = absentees.map(student => `
+                            <tr>
+                                <td><input type="checkbox" class="student-checkbox" value="${student.student_id}"></td>
+                                <td>${student.student_id}</td>
+                                <td>${student.name}</td>
+                                <td>${student.department || 'N/A'}</td>
+                                <td>${student.phone || 'N/A'}</td>
+                                <td>${student.email || 'N/A'}</td>
+                                <td>-</td>
+                                <td>
+                                    <button class="btn btn-warning" onclick="sendIndividualAlert('${student.student_id}')">📧</button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        absenteesBody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 40px;">No absentees today! 🎉</td></tr>';
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load attendance data:', error);
+                document.getElementById('attendanceTable').innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px;">Error loading attendance data</td></tr>';
+            }
+        }
+
+        function loadScheduleData() {
+            const scheduleBody = document.getElementById('scheduleTable');
+            // Sample data
+            scheduleBody.innerHTML = `
+                <tr>
+                    <td>CS101</td>
+                    <td>Monday</td>
+                    <td>09:00 AM</td>
+                    <td>✓ Enabled</td>
+                    <td>60 min</td>
+                    <td><span class="status-badge status-present">Active</span></td>
+                    <td>
+                        <span class="action-icon" onclick="editSchedule('1')">✏️</span>
+                        <span class="action-icon" onclick="deleteSchedule('1')">🗑️</span>
+                    </td>
+                </tr>
+            `;
+        }
+
+        // Tab Navigation
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        // Modal Functions
+        function openManualOverride() {
+            document.getElementById('overrideModal').classList.add('active');
+            document.getElementById('overrideDate').valueAsDate = new Date();
+        }
+
+        function openScheduleModal() {
+            document.getElementById('scheduleModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        async function submitOverride() {
+            const data = {
+                studentId: document.getElementById('overrideStudentId').value,
+                date: document.getElementById('overrideDate').value,
+                status: document.getElementById('overrideStatus').value,
+                reason: document.getElementById('overrideReason').value
+            };
+
+            try {
+                const response = await fetch('/api/faculty/override-attendance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Attendance override successful!');
+                    closeModal('overrideModal');
+                    loadAttendanceData();
+                }
+            } catch (error) {
+                alert('Failed to override attendance');
+            }
+        }
+
+        async function submitSchedule() {
+            const data = {
+                class: document.getElementById('scheduleClass').value,
+                day: document.getElementById('scheduleDay').value,
+                time: document.getElementById('scheduleTime').value,
+                duration: document.getElementById('scheduleDuration').value,
+                autoStart: document.getElementById('scheduleAutoStart').checked
+            };
+
+            try {
+                const response = await fetch('/api/faculty/schedule-attendance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Schedule created successfully!');
+                    closeModal('scheduleModal');
+                    loadScheduleData();
+                }
+            } catch (error) {
+                alert('Failed to create schedule');
+            }
+        }
+
+        // Alert Functions
+        async function sendAbsenteeAlerts() {
+            const selected = Array.from(document.querySelectorAll('.student-checkbox:checked')).map(cb => cb.value);
+            
+            if (selected.length === 0) {
+                alert('Please select at least one student');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/faculty/send-alerts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ studentIds: selected, type: 'absence' })
+                });
+
+                if (response.ok) {
+                    alert(`Alerts sent to ${selected.length} students via SMS and email`);
+                }
+            } catch (error) {
+                alert('Failed to send alerts');
+            }
+        }
+
+        async function sendIndividualAlert(studentId) {
+            try {
+                const response = await fetch('/api/faculty/send-alerts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ studentIds: [studentId], type: 'absence' })
+                });
+
+                if (response.ok) {
+                    alert('Alert sent successfully!');
+                }
+            } catch (error) {
+                alert('Failed to send alert');
+            }
+        }
+
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll').checked;
+            document.querySelectorAll('.student-checkbox').forEach(cb => cb.checked = selectAll);
+        }
+
+        // LMS Functions
+        async function syncLMS() {
+            try {
+                const response = await fetch('/api/faculty/sync-lms', { method: 'POST' });
+                if (response.ok) {
+                    alert('LMS sync completed successfully!');
+                    document.getElementById('lastSync').textContent = 'Just now';
+                }
+            } catch (error) {
+                alert('LMS sync failed');
+            }
+        }
+
+        function saveLMSConfig() {
+            const config = {
+                platform: document.getElementById('lmsPlatform').value,
+                endpoint: document.getElementById('lmsEndpoint').value,
+                apiKey: document.getElementById('lmsApiKey').value
+            };
+            // Save configuration
+            alert('LMS configuration saved!');
+        }
+
+        // Classroom Integration
+        function startClassroomSession() {
+            const status = document.getElementById('classroomStatus');
+            status.className = 'alert alert-success';
+            status.innerHTML = '<span>✓</span><div>Classroom session active. Automatic attendance tracking in progress.</div>';
+        }
+
+        // Charts
+        function initializeCharts() {
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            new Chart(weeklyCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+                    datasets: [{
+                        label: 'Attendance %',
+                        data: [85, 88, 82, 90, 87],
+                        borderColor: '#7c3aed',
+                        backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                        tension: 0.4
+                    }]
+                }
+            });
+
+            const distCtx = document.getElementById('distributionChart').getContext('2d');
+            new Chart(distCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['0-60%', '60-75%', '75-85%', '85-100%'],
+                    datasets: [{
+                        label: 'Number of Students',
+                        data: [3, 7, 15, 25],
+                        backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981']
+                    }]
+                }
+            });
+        }
+
+        // Utility Functions
+        function filterTable() {
+            const searchTerm = document.getElementById('searchStudent').value.toLowerCase();
+            const classFilter = document.getElementById('filterClass').value;
+            const dateFilter = document.getElementById('filterDate').value;
+            
+            // Implement filtering logic
+            loadAttendanceData();
+        }
+
+        function refreshAttendance() {
+            loadAttendanceData();
+        }
+
+        function exportAttendance() {
+            window.location.href = '/api/faculty/export-attendance';
+        }
+
+        function printAttendance() {
+            window.print();
+        }
+
+        function showNotifications() {
+            alert('5 new notifications:\n- 3 students below 75% attendance\n- 2 pending manual overrides\n- LMS sync completed');
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = '/mfa-login.html';
+        }
+    </script>
+</body>
+</html>

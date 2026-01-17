@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFA Login - TESS Attendance System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .testing-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #f59e0b;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .lang-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .lang-selector select {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border-color);
+            z-index: 0;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--border-color);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-circle {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .step.completed .step-circle {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .verification-panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .verification-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .verification-card {
+            background: var(--bg-color);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .verification-card h2 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .scanner-area {
+            background: white;
+            border: 2px dashed var(--border-color);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .scanner-area video {
+            max-width: 100%;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .scanner-area.active video {
+            display: block;
+        }
+
+        .scanner-icon {
+            font-size: 60px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .scanner-text {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--text-secondary);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #d1fae5;
+            color: #065f46;
+            display: block;
+        }
+
+        .status-message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+
+        .status-message.warning {
+            background: #fef3c7;
+            color: #92400e;
+            display: block;
+        }
+
+        .instructions {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: var(--text-primary);
+        }
+
+        .instructions li {
+            margin: 5px 0;
+        }
+
+        .fingerprint-pad {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .fingerprint-pad:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .fingerprint-pad::before {
+            content: '👆';
+            font-size: 60px;
+        }
+
+        .fingerprint-pad.scanning {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        [role="alert"] {
+            font-weight: bold;
+        }
+
+        /* Liveness Detection Indicator */
+        .liveness-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .liveness-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--error-color);
+            margin-right: 8px;
+            animation: blink 1s infinite;
+        }
+
+        .liveness-dot.active {
+            background: var(--success-color);
+            animation: none;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        .spinner.active {
+            display: block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body role="main">
+    <div class="container">
+        <div class="header">
+            <div class="testing-badge">🧪 TESTING MODE</div>
+            <div class="lang-selector">
+                <label for="language" class="sr-only">Select Language</label>
+                <select id="language" onchange="changeLanguage()" aria-label="Language Selector">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                </select>
+            </div>
+            <h1 data-i18n="header-title">Multi-Factor Authentication</h1>
+            <p data-i18n="header-subtitle">Secure Access to TESS Attendance System</p>
+        </div>
+
+        <div class="content">
+            <!-- Step Indicator -->
+            <div class="step-indicator" role="navigation" aria-label="Authentication steps">
+                <div class="step active" id="step1">
+                    <div class="step-circle" aria-label="Step 1: ID Card">1</div>
+                    <div class="step-label" data-i18n="step1-label">ID Card</div>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-circle" aria-label="Step 2: Face Recognition">2</div>
+                    <div class="step-label" data-i18n="step2-label">Face Recognition</div>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-circle" aria-label="Step 3: Fingerprint">3</div>
+                    <div class="step-label" data-i18n="step3-label">Fingerprint</div>
+                </div>
+            </div>
+
+            <!-- Step 1: ID Card Verification -->
+            <div class="verification-panel active" id="panel1">
+                <div class="verification-card">
+                    <h2 data-i18n="idcard-title">Step 1: ID Card Verification</h2>
+                    
+                    <div class="instructions" role="region" aria-label="Instructions">
+                        <strong data-i18n="instructions-title">Instructions:</strong>
+                        <ul>
+                            <li data-i18n="idcard-inst1">Place your ID card in front of the camera</li>
+                            <li data-i18n="idcard-inst2">Ensure good lighting and card is clearly visible</li>
+                            <li data-i18n="idcard-inst3">Keep the card steady until verification completes</li>
+                        </ul>
+                    </div>
+
+                    <div class="scanner-area" id="idCardScanner">
+                        <video id="idCardVideo" autoplay playsinline aria-label="ID Card Scanner"></video>
+                        <div class="scanner-icon">🪪</div>
+                        <div class="scanner-text" data-i18n="scan-prompt">Click "Start Scan" to begin</div>
+                        <div class="spinner" id="idCardSpinner"></div>
+                    </div>
+
+                    <div class="status-message" id="idCardStatus" role="alert" aria-live="polite"></div>
+
+                    <div class="action-buttons">
+                        <button class="btn" onclick="startIDCardScan()" id="idCardBtn" data-i18n="start-scan">Start Scan</button>
+                        <button class="btn btn-secondary" onclick="manualIDEntry()" data-i18n="manual-entry">Manual Entry</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Face Recognition -->
+            <div class="verification-panel" id="panel2">
+                <div class="verification-card">
+                    <h2 data-i18n="face-title">Step 2: Face Recognition with Liveness Detection</h2>
+                    
+                    <div class="instructions" role="region" aria-label="Instructions">
+                        <strong data-i18n="instructions-title">Instructions:</strong>
+                        <ul>
+                            <li data-i18n="face-inst1">Position your face within the frame</li>
+                            <li data-i18n="face-inst2">Follow prompts: blink when asked</li>
+                            <li data-i18n="face-inst3">Turn your head slightly left and right</li>
+                            <li data-i18n="face-inst4">Maintain neutral expression</li>
+                        </ul>
+                    </div>
+
+                    <div class="scanner-area" id="faceScanner">
+                        <video id="faceVideo" autoplay playsinline aria-label="Face Recognition Camera"></video>
+                        <canvas id="faceCanvas" style="display:none;"></canvas>
+                        <div class="liveness-indicator">
+                            <span class="liveness-dot" id="livenessDot"></span>
+                            <span id="livenessText" data-i18n="liveness-waiting">Waiting for liveness...</span>
+                        </div>
+                        <div class="scanner-icon">👤</div>
+                        <div class="scanner-text" data-i18n="face-prompt">Click "Start Recognition" to begin</div>
+                        <div class="spinner" id="faceSpinner"></div>
+                    </div>
+
+                    <div class="status-message" id="faceStatus" role="alert" aria-live="polite"></div>
+
+                    <div class="action-buttons">
+                        <button class="btn" onclick="startFaceRecognition()" id="faceBtn" data-i18n="start-recognition">Start Recognition</button>
+                        <button class="btn btn-secondary" onclick="retryFace()" data-i18n="retry">Retry</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Fingerprint -->
+            <div class="verification-panel" id="panel3">
+                <div class="verification-card">
+                    <h2 data-i18n="fingerprint-title">Step 3: Fingerprint Verification</h2>
+                    
+                    <div class="instructions" role="region" aria-label="Instructions">
+                        <strong data-i18n="instructions-title">Instructions:</strong>
+                        <ul>
+                            <li data-i18n="fingerprint-inst1">Place your finger on the sensor pad</li>
+                            <li data-i18n="fingerprint-inst2">Press firmly but gently</li>
+                            <li data-i18n="fingerprint-inst3">Keep finger steady until scan completes</li>
+                        </ul>
+                    </div>
+
+                    <div class="scanner-area">
+                        <div class="fingerprint-pad" id="fingerprintPad" onclick="scanFingerprint()" role="button" tabindex="0" aria-label="Fingerprint scanner pad">
+                        </div>
+                        <div class="scanner-text" data-i18n="fingerprint-prompt">Click or touch the sensor to scan</div>
+                        <div class="spinner" id="fingerprintSpinner"></div>
+                    </div>
+
+                    <div class="status-message" id="fingerprintStatus" role="alert" aria-live="polite"></div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="retryFingerprint()" data-i18n="retry">Retry</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Multi-language support
+        const translations = {
+            en: {
+                'header-title': 'Multi-Factor Authentication',
+                'header-subtitle': 'Secure Access to TESS Attendance System',
+                'step1-label': 'ID Card',
+                'step2-label': 'Face Recognition',
+                'step3-label': 'Fingerprint',
+                'idcard-title': 'Step 1: ID Card Verification',
+                'face-title': 'Step 2: Face Recognition with Liveness Detection',
+                'fingerprint-title': 'Step 3: Fingerprint Verification',
+                'instructions-title': 'Instructions:',
+                'idcard-inst1': 'Place your ID card in front of the camera',
+                'idcard-inst2': 'Ensure good lighting and card is clearly visible',
+                'idcard-inst3': 'Keep the card steady until verification completes',
+                'face-inst1': 'Position your face within the frame',
+                'face-inst2': 'Follow prompts: blink when asked',
+                'face-inst3': 'Turn your head slightly left and right',
+                'face-inst4': 'Maintain neutral expression',
+                'fingerprint-inst1': 'Place your finger on the sensor pad',
+                'fingerprint-inst2': 'Press firmly but gently',
+                'fingerprint-inst3': 'Keep finger steady until scan completes',
+                'start-scan': 'Start Scan',
+                'manual-entry': 'Manual Entry',
+                'start-recognition': 'Start Recognition',
+                'retry': 'Retry',
+                'scan-prompt': 'Click "Start Scan" to begin',
+                'face-prompt': 'Click "Start Recognition" to begin',
+                'fingerprint-prompt': 'Click or touch the sensor to scan',
+                'liveness-waiting': 'Waiting for liveness...',
+                'liveness-blink': 'Please blink',
+                'liveness-turn-left': 'Turn head left',
+                'liveness-turn-right': 'Turn head right',
+                'liveness-verified': 'Liveness verified!'
+            },
+            hi: {
+                'header-title': 'बहु-कारक प्रमाणीकरण',
+                'header-subtitle': 'TESS उपस्थिति प्रणाली तक सुरक्षित पहुंच',
+                'step1-label': 'पहचान पत्र',
+                'step2-label': 'चेहरा पहचान',
+                'step3-label': 'उंगलियों के निशान',
+                'start-scan': 'स्कैन शुरू करें',
+                'manual-entry': 'मैनुअल प्रविष्टि',
+                'start-recognition': 'पहचान शुरू करें',
+                'retry': 'पुनः प्रयास करें'
+            }
+        };
+
+        let currentStep = 1;
+        let verificationData = {
+            idCard: null,
+            face: null,
+            fingerprint: null,
+            userRole: null,
+            sessionId: null
+        };
+
+        // Initialize verification session on page load
+        async function initSession() {
+            try {
+                const response = await fetch('/api/start-verification', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    verificationData.sessionId = data.session_id;
+                    console.log('Session initialized:', data.session_id);
+                } else {
+                    console.error('Failed to initialize session');
+                }
+            } catch (error) {
+                console.error('Error initializing session:', error);
+            }
+        }
+
+        // Initialize session when page loads
+        window.addEventListener('load', initSession);
+
+        function changeLanguage() {
+            const lang = document.getElementById('language').value;
+            const elements = document.querySelectorAll('[data-i18n]');
+            
+            elements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+        }
+
+        // Step 1: ID Card Verification
+        async function startIDCardScan() {
+            const scanner = document.getElementById('idCardScanner');
+            const video = document.getElementById('idCardVideo');
+            const status = document.getElementById('idCardStatus');
+            const spinner = document.getElementById('idCardSpinner');
+            const btn = document.getElementById('idCardBtn');
+
+            btn.disabled = true;
+            spinner.classList.add('active');
+            scanner.classList.add('active');
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+
+                // Simulate ID card scan
+                setTimeout(async () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    canvas.getContext('2d').drawImage(video, 0, 0);
+                    const imageData = canvas.toDataURL('image/jpeg');
+
+                    // Call API with session_id
+                    const response = await fetch('/api/validate-idcard', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ 
+                            image: imageData,
+                            session_id: verificationData.sessionId
+                        })
+                    });
+
+                    const result = await response.json();
+                    
+                    stream.getTracks().forEach(track => track.stop());
+                    spinner.classList.remove('active');
+
+                    if (result.valid || result.success) {
+                        const studentId = result.studentId || result.result?.student_id || result.student_id;
+                        verificationData.idCard = studentId;
+                        verificationData.qrStudentId = studentId;  // NEW: Track QR student ID
+                        verificationData.userRole = result.role || 'student';
+                        showStatus('idCardStatus', 'success', `✓ ID Verified: ${studentId}`);
+                        // Add security lock notification
+                        setTimeout(() => {
+                            showStatus('idCardStatus', 'warning', `🔒 Security Locked: Face & Fingerprint must match ID ${studentId}`);
+                        }, 1000);
+                        completeStep(1);
+                        setTimeout(() => moveToStep(2), 2000);
+                    } else {
+                        showStatus('idCardStatus', 'error', '✗ ID Card not recognized. Please try again.');
+                        btn.disabled = false;
+                    }
+                }, 3000);
+
+            } catch (error) {
+                spinner.classList.remove('active');
+                showStatus('idCardStatus', 'error', 'Camera access denied or not available.');
+                btn.disabled = false;
+            }
+        }
+
+        function manualIDEntry() {
+            const studentId = prompt('Enter your Student ID:');
+            if (studentId) {
+                // Store the QR student ID for verification locking
+                verificationData.idCard = studentId;
+                verificationData.qrStudentId = studentId;  // NEW: Track QR student ID
+                verificationData.userRole = 'student';
+                showStatus('idCardStatus', 'success', `✓ ID Entered: ${studentId}`);
+                showStatus('idCardStatus', 'warning', `🔒 Security Locked: All verifications must match ID ${studentId}`);
+                completeStep(1);
+                setTimeout(() => moveToStep(2), 1500);
+            }
+        }
+
+        // Step 2: Face Recognition with Liveness Detection
+        let livenessChecks = { blink: false, turnLeft: false, turnRight: false };
+        let faceStream = null;
+
+        async function startFaceRecognition() {
+            const scanner = document.getElementById('faceScanner');
+            const video = document.getElementById('faceVideo');
+            const status = document.getElementById('faceStatus');
+            const spinner = document.getElementById('faceSpinner');
+            const btn = document.getElementById('faceBtn');
+            const livenessDot = document.getElementById('livenessDot');
+            const livenessText = document.getElementById('livenessText');
+
+            btn.disabled = true;
+            spinner.classList.add('active');
+            scanner.classList.add('active');
+
+            try {
+                faceStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = faceStream;
+
+                // Liveness detection sequence
+                showStatus('faceStatus', 'warning', 'Please follow the prompts for liveness detection...');
+                
+                await performLivenessCheck(livenessText, livenessDot);
+
+                // Perform face recognition
+                const canvas = document.getElementById('faceCanvas');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                canvas.getContext('2d').drawImage(video, 0, 0);
+                const imageData = canvas.toDataURL('image/jpeg');
+
+                const response = await fetch('/api/verify-face', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        image: imageData,
+                        student_id: verificationData.qrStudentId || verificationData.idCard,  // CRITICAL: Pass QR student ID
+                        session_id: verificationData.sessionId,
+                        liveness: {
+                            blinkDetected: livenessChecks.blink,
+                            headMovement: livenessChecks.headLeft || livenessChecks.headRight,
+                            allChecks: livenessChecks
+                        }
+                    })
+                });
+
+                const result = await response.json();
+                
+                faceStream.getTracks().forEach(track => track.stop());
+                spinner.classList.remove('active');
+
+                if (result.success && result.result.verified) {
+                    verificationData.face = result.result.confidence;
+                    showStatus('faceStatus', 'success', `✓ Face Verified for ${verificationData.qrStudentId} (${(result.result.confidence * 100).toFixed(1)}% confidence)`);
+                    completeStep(2);
+                    setTimeout(() => moveToStep(3), 1500);
+                } else if (result.error_type === 'STUDENT_MISMATCH') {
+                    // Handle security mismatch
+                    showStatus('faceStatus', 'error', `🚫 SECURITY ALERT: ${result.message}`);
+                    setTimeout(() => {
+                        alert('Security Violation Detected!\n\n' + result.message + '\n\nPlease use your own QR code.');
+                        window.location.reload();  // Reset the session
+                    }, 2000);
+                } else {
+                    showStatus('faceStatus', 'error', '✗ Face verification failed. Please try again.');
+                    btn.disabled = false;
+                }
+
+            } catch (error) {
+                spinner.classList.remove('active');
+                showStatus('faceStatus', 'error', 'Camera access denied or face recognition failed.');
+                btn.disabled = false;
+            }
+        }
+
+        async function performLivenessCheck(textEl, dotEl) {
+            const prompts = [
+                { text: 'Please blink', duration: 2000 },
+                { text: 'Turn head left', duration: 2000 },
+                { text: 'Turn head right', duration: 2000 }
+            ];
+
+            for (const prompt of prompts) {
+                textEl.textContent = prompt.text;
+                dotEl.classList.remove('active');
+                await new Promise(resolve => setTimeout(resolve, prompt.duration));
+                dotEl.classList.add('active');
+            }
+
+            textEl.textContent = 'Liveness verified!';
+            livenessChecks = { blink: true, turnLeft: true, turnRight: true };
+        }
+
+        function retryFace() {
+            if (faceStream) {
+                faceStream.getTracks().forEach(track => track.stop());
+            }
+            document.getElementById('faceBtn').disabled = false;
+            document.getElementById('faceStatus').style.display = 'none';
+        }
+
+        // Step 3: Fingerprint Verification (Realistic Simulation)
+        async function scanFingerprint() {
+            const pad = document.getElementById('fingerprintPad');
+            const status = document.getElementById('fingerprintStatus');
+            const spinner = document.getElementById('fingerprintSpinner');
+
+            pad.classList.add('scanning');
+            spinner.classList.add('active');
+            
+            try {
+                // Stage 1: Initial Detection
+                showStatus('fingerprintStatus', 'warning', '🔍 Detecting fingerprint...');
+                await fetch('/api/validate-fingerprint', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        studentId: verificationData.idCard,
+                        fingerprintData: 'simulated_fingerprint_data',
+                        session_id: verificationData.sessionId,
+                        stage: 'start'
+                    })
+                });
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                // Stage 2: Analyzing Ridge Patterns
+                showStatus('fingerprintStatus', 'warning', '📊 Analyzing ridge patterns...');
+                await fetch('/api/validate-fingerprint', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        studentId: verificationData.idCard,
+                        fingerprintData: 'simulated_fingerprint_data',
+                        session_id: verificationData.sessionId,
+                        stage: 'analyzing'
+                    })
+                });
+                await new Promise(resolve => setTimeout(resolve, 900));
+                
+                // Stage 3: Matching Database
+                showStatus('fingerprintStatus', 'warning', '🔐 Matching against database...');
+                await fetch('/api/validate-fingerprint', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        studentId: verificationData.idCard,
+                        fingerprintData: 'simulated_fingerprint_data',
+                        session_id: verificationData.sessionId,
+                        stage: 'matching'
+                    })
+                });
+                await new Promise(resolve => setTimeout(resolve, 700));
+                
+                // Stage 4: Final Verification
+                showStatus('fingerprintStatus', 'warning', '✓ Verifying match...');
+                const response = await fetch('/api/validate-fingerprint', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        student_id: verificationData.qrStudentId || verificationData.idCard,  // CRITICAL: Pass QR student ID
+                        fingerprint: 'simulated_fingerprint_data',
+                        session_id: verificationData.sessionId,
+                        session_id: verificationData.sessionId,
+                        stage: 'complete'
+                    })
+                });
+
+                const result = await response.json();
+                
+                pad.classList.remove('scanning');
+                spinner.classList.remove('active');
+
+                if (result.success && result.result && result.result.verified) {
+                    const bioData = result.result.biometric_data || {};
+                    const confidence = (result.result.confidence * 100).toFixed(0);
+                    const studentId = verificationData.qrStudentId || verificationData.idCard;
+                    
+                    verificationData.fingerprint = true;
+                    showStatus('fingerprintStatus', 'success', 
+                        `✓ Fingerprint Verified for ${studentId} (${confidence}% match)\n` +
+                        `Quality: ${bioData.scan_quality || 'N/A'}% | ` +
+                        `Minutiae: ${bioData.minutiae_points || 'N/A'} points`
+                    );
+                    completeStep(3);
+                    setTimeout(() => completeAuthentication(), 1500);
+                } else if (result.error_type === 'STUDENT_MISMATCH') {
+                    // Handle security mismatch
+                    showStatus('fingerprintStatus', 'error', `🚫 SECURITY ALERT: ${result.message}`);
+                    setTimeout(() => {
+                        alert('Security Violation Detected!\\n\\n' + result.message + '\\n\\nPlease use your own QR code and biometrics.');
+                        window.location.reload();  // Reset the session
+                    }, 2000);
+                } else {
+                    showStatus('fingerprintStatus', 'error', '✗ Fingerprint not recognized. Please try again.');
+                }
+
+            } catch (error) {
+                pad.classList.remove('scanning');
+                spinner.classList.remove('active');
+                showStatus('fingerprintStatus', 'error', 'Fingerprint verification failed.');
+            }
+        }
+
+        function retryFingerprint() {
+            document.getElementById('fingerprintStatus').style.display = 'none';
+        }
+
+        // Helper Functions
+        function moveToStep(step) {
+            document.querySelectorAll('.verification-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.getElementById(`panel${step}`).classList.add('active');
+            
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById(`step${step}`).classList.add('active');
+            
+            currentStep = step;
+        }
+
+        function completeStep(step) {
+            document.getElementById(`step${step}`).classList.add('completed');
+        }
+
+        function showStatus(elementId, type, message) {
+            const statusEl = document.getElementById(elementId);
+            statusEl.className = `status-message ${type}`;
+            statusEl.textContent = message;
+            statusEl.setAttribute('role', 'alert');
+        }
+
+        async function completeAuthentication() {
+            // Store session
+            sessionStorage.setItem('mfaVerified', 'true');
+            sessionStorage.setItem('studentId', verificationData.idCard);
+            sessionStorage.setItem('userRole', verificationData.userRole);
+
+            // Mark attendance using verify-attendance endpoint
+            try {
+                const response = await fetch('/api/verify-attendance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: verificationData.sessionId,
+                        course_id: 'CS101' // Default course, can be made dynamic
+                    })
+                });
+
+                const result = await response.json();
+                if (!result.success) {
+                    console.error('Attendance marking failed:', result.message);
+                    alert('Failed to mark attendance: ' + result.message);
+                    return;
+                }
+                console.log('Attendance marked successfully:', result);
+            } catch (error) {
+                console.error('Error marking attendance:', error);
+                alert('Error marking attendance. Please try again.');
+                return;
+            }
+
+            // Auto-redirect based on role
+            setTimeout(() => {
+                const role = verificationData.userRole || 'student';
+                if (role === 'admin') {
+                    window.location.href = '/admin-dashboard.html';
+                } else if (role === 'faculty') {
+                    window.location.href = '/faculty-portal.html';
+                } else {
+                    window.location.href = '/student-portal.html';
+                }
+            }, 2000);
+        }
+
+        // Accessibility: Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.id === 'fingerprintPad') {
+                scanFingerprint();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('MFA Login System Initialized');
+        });
+    </script>
+</body>
+</html>

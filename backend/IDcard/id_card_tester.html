@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ID Card Validator - Interactive Testing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .test-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 1.1em;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .quick-tests {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .quick-test-btn {
+            padding: 10px;
+            background: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+        
+        .quick-test-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .validation-steps {
+            margin-top: 30px;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #ddd;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.5s;
+        }
+        
+        .step.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .step.pass {
+            border-left-color: #27ae60;
+            background: #d5f4e6;
+        }
+        
+        .step.fail {
+            border-left-color: #e74c3c;
+            background: #fadbd8;
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .step-status {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .step-details {
+            color: #555;
+            margin-top: 10px;
+            font-size: 0.95em;
+        }
+        
+        .result-box {
+            padding: 30px;
+            margin-top: 30px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .result-box.success {
+            background: #27ae60;
+            color: white;
+            display: block;
+        }
+        
+        .result-box.failure {
+            background: #e74c3c;
+            color: white;
+            display: block;
+        }
+        
+        .result-details {
+            margin-top: 15px;
+            font-size: 0.9em;
+            font-weight: normal;
+        }
+        
+        .student-info {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .info-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .info-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .testing {
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 ID Card Validator</h1>
+            <p class="subtitle">Interactive Testing Interface</p>
+        </div>
+        
+        <div class="test-panel">
+            <div class="input-group">
+                <label for="studentId">Enter Student ID to Test:</label>
+                <input type="text" id="studentId" placeholder="e.g., A101, A108, A999" 
+                       autocomplete="off" onkeypress="if(event.key==='Enter') validateCard()">
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-primary" onclick="validateCard()">🔍 Validate ID Card</button>
+                <button class="btn-secondary" onclick="clearResults()">🔄 Clear</button>
+                <button class="btn-secondary" onclick="showAllStudents()">📋 View All Students</button>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <strong>Quick Tests:</strong>
+                <div class="quick-tests">
+                    <button class="quick-test-btn" onclick="testId('A101')">✅ A101</button>
+                    <button class="quick-test-btn" onclick="testId('A108')">❌ A108</button>
+                    <button class="quick-test-btn" onclick="testId('A999')">❌ A999</button>
+                    <button class="quick-test-btn" onclick="testId('B101')">❌ B101</button>
+                    <button class="quick-test-btn" onclick="testId('A1')">❌ A1</button>
+                </div>
+            </div>
+            
+            <div id="validationSteps" class="validation-steps"></div>
+            <div id="resultBox" class="result-box"></div>
+        </div>
+        
+        <div id="infoPanel" class="info-panel" style="display: none;">
+            <h2 style="color: #667eea; margin-bottom: 15px;">📊 Validation Rules</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-label">Format Required</div>
+                    <div class="info-value">A + 3 digits</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Total Students</div>
+                    <div class="info-value">20</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Active Students</div>
+                    <div class="info-value">19</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Suspended</div>
+                    <div class="info-value">1 (A108)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Student Database (Unified)
+        const students = {
+            "A101": {name: "Alice Johnson", department: "CSE", year: 3, status: "active"},
+            "A102": {name: "Bob Smith", department: "CSE", year: 3, status: "active"},
+            "A103": {name: "Charlie Brown", department: "ECE", year: 2, status: "active"},
+            "A104": {name: "Diana Prince", department: "CSE", year: 4, status: "active"},
+            "A105": {name: "Eve Taylor", department: "ME", year: 3, status: "active"},
+            "A106": {name: "Frank Miller", department: "CSE", year: 2, status: "active"},
+            "A107": {name: "Grace Lee", department: "CSE", year: 3, status: "active"},
+            "A108": {name: "Henry Davis", department: "IT", year: 4, status: "suspended"},
+            "A109": {name: "Ivy Chen", department: "CSE", year: 2, status: "active"},
+            "A110": {name: "Jack Wilson", department: "CSE", year: 3, status: "active"},
+            "A111": {name: "Kate Moore", department: "ECE", year: 3, status: "active"},
+            "A112": {name: "Leo Anderson", department: "CSE", year: 4, status: "active"},
+            "A113": {name: "Maya Patel", department: "CSE", year: 2, status: "active"},
+            "A114": {name: "Noah White", department: "ME", year: 3, status: "active"},
+            "A115": {name: "Olivia Black", department: "CSE", year: 3, status: "active"},
+            "A116": {name: "Paul Green", department: "IT", year: 2, status: "active"},
+            "A117": {name: "Quinn Harris", department: "CSE", year: 4, status: "active"},
+            "A118": {name: "Rachel King", department: "CSE", year: 3, status: "active"},
+            "A119": {name: "Sam Turner", department: "ECE", year: 2, status: "active"},
+            "A120": {name: "Tina Scott", department: "CSE", year: 3, status: "active"}
+        };
+
+        function testId(id) {
+            document.getElementById('studentId').value = id;
+            validateCard();
+        }
+
+        function clearResults() {
+            document.getElementById('studentId').value = '';
+            document.getElementById('validationSteps').innerHTML = '';
+            document.getElementById('resultBox').className = 'result-box';
+            document.getElementById('resultBox').style.display = 'none';
+        }
+
+        async function validateCard() {
+            const idInput = document.getElementById('studentId').value.trim();
+            const stepsContainer = document.getElementById('validationSteps');
+            const resultBox = document.getElementById('resultBox');
+            
+            if (!idInput) {
+                alert('Please enter a student ID');
+                return;
+            }
+            
+            clearResults();
+            document.getElementById('studentId').value = idInput;
+            
+            const steps = [];
+            let allPassed = true;
+            let failReason = '';
+            
+            // Step 1: QR Scan
+            await addStep(stepsContainer, "Step 1: QR Code Scan", true, "QR code readable");
+            
+            // Step 2: Format Check
+            const formatValid = /^A\d{3}$/.test(idInput);
+            let formatDetails = formatValid 
+                ? "Format valid: A + 3 digits" 
+                : `Invalid format. Expected: A + 3 digits, Got: ${idInput}`;
+            
+            await addStep(stepsContainer, "Step 2: Format Validation", formatValid, formatDetails);
+            
+            if (!formatValid) {
+                allPassed = false;
+                failReason = "Invalid ID format";
+                showResult(resultBox, false, failReason, idInput);
+                return;
+            }
+            
+            // Step 3: Database Lookup
+            const found = students.hasOwnProperty(idInput);
+            const dbDetails = found 
+                ? `Student found: ${students[idInput].name}` 
+                : "Student ID not found in database";
+            
+            await addStep(stepsContainer, "Step 3: Database Lookup", found, dbDetails);
+            
+            if (!found) {
+                allPassed = false;
+                failReason = "Student ID not found in database";
+                showResult(resultBox, false, failReason, idInput);
+                return;
+            }
+            
+            // Step 4: Status Check
+            const student = students[idInput];
+            const statusValid = student.status === "active";
+            const statusDetails = statusValid 
+                ? "Student status: Active" 
+                : `Student status: ${student.status.toUpperCase()}`;
+            
+            await addStep(stepsContainer, "Step 4: Status Verification", statusValid, statusDetails);
+            
+            if (!statusValid) {
+                allPassed = false;
+                failReason = `Student account is ${student.status}`;
+                showResult(resultBox, false, failReason, idInput, student);
+                return;
+            }
+            
+            // All checks passed
+            showResult(resultBox, true, "All validations passed", idInput, student);
+        }
+
+        function addStep(container, title, passed, details) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = `step ${passed ? 'pass' : 'fail'}`;
+                    
+                    stepDiv.innerHTML = `
+                        <div class="step-header">
+                            <span class="step-title">${title}</span>
+                            <span class="step-status">${passed ? '✅ PASS' : '❌ FAIL'}</span>
+                        </div>
+                        <div class="step-details">${details}</div>
+                    `;
+                    
+                    container.appendChild(stepDiv);
+                    
+                    setTimeout(() => {
+                        stepDiv.classList.add('show');
+                    }, 50);
+                    
+                    resolve();
+                }, 500);
+            });
+        }
+
+        function showResult(resultBox, success, reason, id, student = null) {
+            setTimeout(() => {
+                resultBox.className = `result-box ${success ? 'success' : 'failure'}`;
+                
+                if (success) {
+                    resultBox.innerHTML = `
+                        <div>✅ ACCESS GRANTED</div>
+                        <div class="student-info">
+                            <div><strong>Student ID:</strong> ${id}</div>
+                            <div><strong>Name:</strong> ${student.name}</div>
+                            <div><strong>Department:</strong> ${student.department}, Year ${student.year}</div>
+                            <div><strong>Status:</strong> ${student.status.toUpperCase()}</div>
+                        </div>
+                        <div class="result-details">Student successfully validated for attendance</div>
+                    `;
+                } else {
+                    let info = student ? `
+                        <div class="student-info">
+                            <div><strong>Student:</strong> ${student.name}</div>
+                            <div><strong>Department:</strong> ${student.department}, Year ${student.year}</div>
+                        </div>
+                    ` : '';
+                    
+                    resultBox.innerHTML = `
+                        <div>❌ ACCESS DENIED</div>
+                        ${info}
+                        <div class="result-details">Reason: ${reason}</div>
+                    `;
+                }
+            }, 600);
+        }
+
+        function showAllStudents() {
+            let studentList = '<h3 style="color: #667eea;">All Students in Database:</h3><div style="margin-top: 15px;">';
+            
+            Object.keys(students).sort().forEach(id => {
+                const s = students[id];
+                const statusColor = s.status === 'active' ? '#27ae60' : '#e74c3c';
+                studentList += `
+                    <div style="background: #f8f9fa; padding: 10px; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid ${statusColor};">
+                        <strong>${id}</strong> - ${s.name} (${s.department} Year ${s.year}) - 
+                        <span style="color: ${statusColor}; font-weight: bold;">${s.status.toUpperCase()}</span>
+                    </div>
+                `;
+            });
+            
+            studentList += '</div>';
+            
+            const modal = document.createElement('div');
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;';
+            modal.innerHTML = `
+                <div style="background: white; padding: 30px; border-radius: 15px; max-width: 700px; max-height: 80vh; overflow-y: auto;">
+                    ${studentList}
+                    <button onclick="this.parentElement.parentElement.remove()" style="margin-top: 20px; padding: 10px 30px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1em;">Close</button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Show info panel on load
+        setTimeout(() => {
+            document.getElementById('infoPanel').style.display = 'block';
+        }, 500);
+
+        // Focus input on load
+        document.getElementById('studentId').focus();
+    </script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance - TESS</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .method-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .method-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .method-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .method-icon {
+            font-size: 3em;
+            margin-right: 15px;
+        }
+
+        .method-title {
+            font-size: 1.5em;
+            color: #333;
+        }
+
+        .method-subtitle {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-camera {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        #videoPreview {
+            width: 100%;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        #fingerprintCanvas {
+            width: 100%;
+            height: 200px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            margin: 15px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #fingerprintCanvas:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .status-box {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .recent-logs {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .log-item {
+            padding: 10px;
+            border-left: 4px solid #667eea;
+            background: #f8f9fa;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .log-time {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .log-message {
+            color: #333;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Mark Attendance</h1>
+            <p>Quick attendance marking system with multiple verification methods</p>
+        </div>
+
+        <div class="methods-grid">
+            <!-- QR Code / ID Card -->
+            <div class="method-card">
+                <div class="method-header">
+                    <div class="method-icon">🎫</div>
+                    <div>
+                        <div class="method-title">QR Code / ID Card</div>
+                        <div class="method-subtitle">Scan student ID or QR code</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Student ID</label>
+                    <input type="text" id="qrInput" placeholder="Enter or scan ID (e.g., STU10000)">
+                </div>
+                <div class="input-group">
+                    <label>Course</label>
+                    <select id="qrCourse">
+                        <option value="">Select Course</option>
+                        <option value="CS101">CS101 - Programming</option>
+                        <option value="CS202">CS202 - Data Structures</option>
+                        <option value="IT101">IT101 - Web Tech</option>
+                        <option value="MATH301">MATH301 - Applied Math</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="markAttendanceQR()">
+                    ✓ Mark Attendance
+                </button>
+                <div class="alert alert-success" id="qrAlert"></div>
+            </div>
+
+            <!-- Face Recognition -->
+            <div class="method-card">
+                <div class="method-header">
+                    <div class="method-icon">👤</div>
+                    <div>
+                        <div class="method-title">Face Recognition</div>
+                        <div class="method-subtitle">Capture student face</div>
+                    </div>
+                </div>
+                <button class="btn btn-camera" onclick="startCamera()">
+                    📸 Start Camera
+                </button>
+                <video id="videoPreview" autoplay playsinline></video>
+                <div class="input-group">
+                    <label>Course</label>
+                    <select id="faceCourse">
+                        <option value="">Select Course</option>
+                        <option value="CS101">CS101 - Programming</option>
+                        <option value="CS202">CS202 - Data Structures</option>
+                        <option value="IT101">IT101 - Web Tech</option>
+                        <option value="MATH301">MATH301 - Applied Math</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="captureFace()" id="captureBtn" disabled>
+                    📷 Capture & Mark
+                </button>
+                <div class="alert alert-success" id="faceAlert"></div>
+            </div>
+
+            <!-- Fingerprint -->
+            <div class="method-card">
+                <div class="method-header">
+                    <div class="method-icon">👆</div>
+                    <div>
+                        <div class="method-title">Fingerprint</div>
+                        <div class="method-subtitle">Biometric verification</div>
+                    </div>
+                </div>
+                <div id="fingerprintCanvas" onclick="scanFingerprint()">
+                    Click to scan fingerprint
+                </div>
+                <div class="input-group">
+                    <label>Course</label>
+                    <select id="fingerprintCourse">
+                        <option value="">Select Course</option>
+                        <option value="CS101">CS101 - Programming</option>
+                        <option value="CS202">CS202 - Data Structures</option>
+                        <option value="IT101">IT101 - Web Tech</option>
+                        <option value="MATH301">MATH301 - Applied Math</option>
+                    </select>
+                </div>
+                <button class="btn btn-success" onclick="markAttendanceFingerprint()">
+                    ✓ Verify & Mark
+                </button>
+                <div class="alert alert-success" id="fingerprintAlert"></div>
+            </div>
+        </div>
+
+        <div class="status-box">
+            <h3>📊 Today's Statistics</h3>
+            <div class="status-item">
+                <span>Total Marked:</span>
+                <strong id="totalMarked">0</strong>
+            </div>
+            <div class="status-item">
+                <span>Via QR/ID:</span>
+                <strong id="qrCount">0</strong>
+            </div>
+            <div class="status-item">
+                <span>Via Face:</span>
+                <strong id="faceCount">0</strong>
+            </div>
+            <div class="status-item">
+                <span>Via Fingerprint:</span>
+                <strong id="fingerprintCount">0</strong>
+            </div>
+        </div>
+
+        <div class="recent-logs">
+            <h3>📜 Recent Activity</h3>
+            <div id="logsContainer">
+                <p style="color: #999; text-align: center;">No attendance marked yet</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stats = { total: 0, qr: 0, face: 0, fingerprint: 0 };
+        let logs = [];
+        let cameraStream = null;
+
+        function showAlert(elementId, message, isError = false) {
+            const alert = document.getElementById(elementId);
+            alert.className = isError ? 'alert alert-error' : 'alert alert-success';
+            alert.textContent = message;
+            alert.style.display = 'block';
+            setTimeout(() => { alert.style.display = 'none'; }, 5000);
+        }
+
+        function updateStats() {
+            document.getElementById('totalMarked').textContent = stats.total;
+            document.getElementById('qrCount').textContent = stats.qr;
+            document.getElementById('faceCount').textContent = stats.face;
+            document.getElementById('fingerprintCount').textContent = stats.fingerprint;
+        }
+
+        function addLog(message, method) {
+            const time = new Date().toLocaleTimeString();
+            logs.unshift({ time, message, method });
+            
+            const logsContainer = document.getElementById('logsContainer');
+            logsContainer.innerHTML = logs.slice(0, 10).map(log => `
+                <div class="log-item">
+                    <div class="log-time">${log.time} - ${log.method}</div>
+                    <div class="log-message">${log.message}</div>
+                </div>
+            `).join('');
+        }
+
+        async function markAttendanceQR() {
+            const studentId = document.getElementById('qrInput').value.trim();
+            const course = document.getElementById('qrCourse').value;
+
+            if (!studentId || !course) {
+                showAlert('qrAlert', 'Please enter Student ID and select course', true);
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/mark-attendance-qr', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_id: studentId, course_id: course })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    stats.total++;
+                    stats.qr++;
+                    updateStats();
+                    addLog(`${studentId} marked present in ${course}`, 'QR/ID Card');
+                    showAlert('qrAlert', `✓ Attendance marked for ${studentId}`);
+                    document.getElementById('qrInput').value = '';
+                } else {
+                    showAlert('qrAlert', data.message || 'Failed to mark attendance', true);
+                }
+            } catch (error) {
+                showAlert('qrAlert', 'Error: ' + error.message, true);
+            }
+        }
+
+        async function startCamera() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user' } 
+                });
+                const video = document.getElementById('videoPreview');
+                video.srcObject = cameraStream;
+                video.style.display = 'block';
+                document.getElementById('captureBtn').disabled = false;
+            } catch (error) {
+                showAlert('faceAlert', 'Camera access denied: ' + error.message, true);
+            }
+        }
+
+        async function captureFace() {
+            const course = document.getElementById('faceCourse').value;
+            if (!course) {
+                showAlert('faceAlert', 'Please select a course', true);
+                return;
+            }
+
+            const video = document.getElementById('videoPreview');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+
+            const imageData = canvas.toDataURL('image/jpeg');
+
+            try {
+                const response = await fetch('/api/mark-attendance-face', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: imageData, course_id: course })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    stats.total++;
+                    stats.face++;
+                    updateStats();
+                    addLog(`${data.student_name || 'Student'} marked via face recognition`, 'Face Recognition');
+                    showAlert('faceAlert', `✓ Attendance marked: ${data.student_name}`);
+                } else {
+                    showAlert('faceAlert', data.message || 'Face not recognized', true);
+                }
+            } catch (error) {
+                showAlert('faceAlert', 'Error: ' + error.message, true);
+            }
+        }
+
+        function scanFingerprint() {
+            const canvas = document.getElementById('fingerprintCanvas');
+            canvas.innerHTML = '🔄 Scanning fingerprint...';
+            
+            setTimeout(() => {
+                canvas.innerHTML = '✓ Fingerprint captured';
+                canvas.style.borderColor = '#11998e';
+                canvas.style.color = '#11998e';
+            }, 2000);
+        }
+
+        async function markAttendanceFingerprint() {
+            const course = document.getElementById('fingerprintCourse').value;
+            if (!course) {
+                showAlert('fingerprintAlert', 'Please select a course', true);
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/mark-attendance-fingerprint', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        fingerprint_data: 'simulated_fingerprint_data',
+                        course_id: course 
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    stats.total++;
+                    stats.fingerprint++;
+                    updateStats();
+                    addLog(`${data.student_name || 'Student'} verified via fingerprint`, 'Fingerprint');
+                    showAlert('fingerprintAlert', `✓ Attendance marked: ${data.student_name}`);
+                    document.getElementById('fingerprintCanvas').innerHTML = 'Click to scan fingerprint';
+                    document.getElementById('fingerprintCanvas').style.borderColor = '#ccc';
+                    document.getElementById('fingerprintCanvas').style.color = '#999';
+                } else {
+                    showAlert('fingerprintAlert', data.message || 'Fingerprint not recognized', true);
+                }
+            } catch (error) {
+                showAlert('fingerprintAlert', 'Error: ' + error.message, true);
+            }
+        }
+
+        // Allow Enter key to submit QR
+        document.getElementById('qrInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') markAttendanceQR();
+        });
+    </script>
+</body>
+</html>
