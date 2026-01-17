@@ -1,0 +1,1084 @@
+/* ==========================================
+   Zero-Trust Kiosk UI - Responsive Design
+   Clean Professional Interface
+   ========================================== */
+
+:root {
+    /* --- SchoolHub Color System --- */
+    --primary: #6c7cff;        /* SchoolHub Primary */
+    --primary-hover: #5a6bef;  /* Darker primary */
+    --primary-dark: #4a5bcf;   /* Even darker */
+    --primary-soft: #e7eaff;   /* Soft primary bg */
+
+    /* --- Background Layers --- */
+    --bg-app: radial-gradient(circle at 20% 10%, #f7f4ff 0%, transparent 40%), radial-gradient(circle at 90% 80%, #e9f8ff 0%, transparent 45%), #eef1f8;
+    --bg-surface: #ffffff;     /* Pure White */
+    --bg-input: #f6f8fe;       /* Soft bg */
+    --bg-overlay: rgba(255, 255, 255, 0.95);
+
+    /* --- Typography --- */
+    --text-main: #2d2f3a;      /* SchoolHub text */
+    --text-muted: #8b90a5;     /* SchoolHub muted */
+    --text-inverse: #FFFFFF;
+
+    /* --- Feedback & Status --- */
+    --status-success: #10B981; /* Emerald 500 */
+    --bg-success: #D1FAE5;     /* Emerald 100 */
+    --status-error: #EF4444;   /* Red 500 */
+    --bg-error: #FEE2E2;       /* Red 100 */
+    --status-wait: #6c7cff;    /* Primary blue */
+
+    /* --- UI Details --- */
+    --border-subtle: #eef0f7;  /* SchoolHub border */
+    --shadow-card: 0 20px 60px rgba(40, 48, 72, 0.08);
+    --shadow-lg: 0 20px 60px rgba(40, 48, 72, 0.12);
+    --shadow-xl: 0 20px 60px rgba(40, 48, 72, 0.15);
+
+    /* --- Responsive Breakpoints --- */
+    --mobile-max: 640px;
+    --tablet-max: 1024px;
+}
+
+/* ==========================================
+   Anti-Tamper Base Styles
+   ========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    /* Disable text selection */
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    /* Disable drag */
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+}
+
+/* Allow selection only in input fields */
+input, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: "cv05", "cv11", "ss01", "tnum";
+    background: radial-gradient(circle at 20% 10%, #f7f4ff 0%, transparent 40%), radial-gradient(circle at 90% 80%, #e9f8ff 0%, transparent 45%), #eef1f8;
+    color: var(--text-main);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Monospace font for data like QR codes, timestamps, IDs */
+.monospace-data,
+.qr-input,
+.fingerprint-input,
+.test-helper strong {
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -0.5px;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* ==========================================
+   Screen Management
+   ========================================== */
+
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: flex-start;
+    background: transparent;
+    animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 20px 0;
+}
+
+.screen.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.screen-content {
+    width: 90%;
+    max-width: 600px;
+    padding: 48px;
+    margin: auto;
+    text-align: center;
+    animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    min-height: min-content;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 32px 64px -12px rgba(0, 0, 0, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   Responsive Design
+   ========================================== */
+
+@media (max-width: 640px) {
+    .screen {
+        padding: 10px 0;
+        justify-content: flex-start;
+    }
+    
+    .screen-content {
+        width: 95%;
+        max-width: none;
+        padding: 12px;
+        margin-top: 10px;
+    }
+    
+    .logo-container {
+        margin-bottom: 30px;
+    }
+    
+    .instruction-box {
+        padding: 20px !important;
+    }
+    
+    .primary-btn,
+    .secondary-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+    .screen-content {
+        max-width: 650px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .screen-content {
+        max-width: 700px;
+    }
+}
+
+/* ==========================================
+   Welcome Screen
+   ========================================== */
+
+.kiosk-header {
+    margin-bottom: 48px;
+}
+
+.kiosk-icon {
+    font-size: clamp(72px, 12vw, 96px);
+    margin-bottom: 24px;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.15));
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+}
+
+.kiosk-title {
+    font-size: clamp(32px, 7vw, 48px);
+    color: var(--text-main);
+    margin-bottom: 12px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+}
+
+.kiosk-subtitle {
+    font-size: clamp(16px, 3vw, 20px);
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.verification-flow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(16px, 4vw, 32px);
+    margin: 48px 0;
+    flex-wrap: wrap;
+}
+
+.flow-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.step-icon {
+    font-size: clamp(32px, 6vw, 48px);
+    width: clamp(64px, 12vw, 80px);
+    height: clamp(64px, 12vw, 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+    border-radius: 20px;
+    box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.1),
+                inset 0 2px 4px rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.step-label {
+    font-size: clamp(12px, 2.5vw, 14px);
+    font-weight: 600;
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.flow-arrow {
+    font-size: clamp(20px, 4vw, 28px);
+    color: rgba(0, 0, 0, 0.2);
+    font-weight: 300;
+}
+
+.cta-container {
+    margin-top: 48px;
+}
+
+/* ==========================================
+   Step Indicators
+   ========================================== */
+
+.step-indicator {
+    background: radial-gradient(circle at 20% 10%, #f7f4ff 0%, transparent 40%), radial-gradient(circle at 90% 80%, #e9f8ff 0%, transparent 45%), #eef1f8;
+    color: white;
+    padding: 12px 28px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    display: inline-block;
+    box-shadow: 0 8px 16px -4px rgba(102, 126, 234, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* ==========================================
+   Instruction Box
+   ========================================== */
+
+.instruction-box {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+    padding: clamp(32px, 6vw, 48px);
+    border-radius: 24px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+
+.instruction-box:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.instruction-icon {
+    font-size: clamp(64px, 12vw, 96px);
+    margin-bottom: 20px;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+}
+
+.instruction-box h2 {
+    font-size: clamp(24px, 5vw, 32px);
+    color: var(--text-main);
+    margin-bottom: 12px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.instruction-box p {
+    font-size: clamp(14px, 2.5vw, 16px);
+    color: var(--text-muted);
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+/* ==========================================
+   Buttons - Premium Design System
+   ========================================== */
+
+/* --- Base Button Structure --- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.125rem 2.75rem;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.125rem;
+    border-radius: 9999px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    gap: 0.75rem;
+    letter-spacing: 0.02em;
+    position: relative;
+    overflow: visible;
+    user-select: none;
+    margin: 12px;
+    min-width: 200px;
+    text-transform: uppercase;
+    font-size: 0.95rem;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn:active::before {
+    width: 300px;
+    height: 300px;
+}
+
+/* --- 1. Primary Button - The Star --- */
+.btn-primary {
+    background: radial-gradient(circle at 20% 10%, #f7f4ff 0%, transparent 40%), radial-gradient(circle at 90% 80%, #e9f8ff 0%, transparent 45%), #eef1f8;
+    color: white;
+    box-shadow: 0 16px 32px -8px rgba(102, 126, 234, 0.6),
+                0 8px 16px -4px rgba(118, 75, 162, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.25),
+                0 0 0 0 rgba(102, 126, 234, 0);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #5a67d8 0%, #667eea 100%);
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 24px 48px -12px rgba(102, 126, 234, 0.7),
+                0 12px 24px -6px rgba(118, 75, 162, 0.5),
+                inset 0 2px 0 rgba(255, 255, 255, 0.3),
+                0 0 0 4px rgba(102, 126, 234, 0.2);
+}
+
+.btn-primary:active {
+    transform: translateY(-2px) scale(0.99);
+    box-shadow: 0 8px 16px -4px rgba(102, 126, 234, 0.5),
+                inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* --- 2. Ghost Button - Elegant Secondary --- */
+.btn-ghost {
+    background: white;
+    color: var(--text-main);
+    border: 2px solid var(--border-subtle);
+    box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.08);
+}
+
+.btn-ghost:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.2);
+}
+
+.btn-ghost:active {
+    background: #f1f5f9;
+    transform: translateY(0) scale(0.97);
+}
+
+/* --- 3. Biometric Capture Button - Hero Action --- */
+.btn-biometric {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    border: 4px solid transparent;
+    background-clip: padding-box;
+    color: #667eea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    box-shadow: 0 20px 40px -10px rgba(102, 126, 234, 0.4),
+                0 0 0 4px rgba(102, 126, 234, 0.1),
+                inset 0 4px 8px rgba(255, 255, 255, 0.9);
+    padding: 0;
+    margin: 32px auto;
+    min-width: auto;
+    position: relative;
+    overflow: visible;
+}
+
+.btn-biometric::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #6c7cff, #5a6bef, #6c7cff);
+    background-size: 200% 200%;
+    animation: gradient-rotate 3s ease infinite;
+    z-index: -1;
+}
+
+@keyframes gradient-rotate {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.btn-biometric::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(145deg, #6c7cff, #5a6bef);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.btn-biometric:hover {
+    transform: scale(1.15) rotate(8deg);
+    box-shadow: 0 32px 64px -16px rgba(102, 126, 234, 0.6),
+                0 0 0 8px rgba(102, 126, 234, 0.15),
+                inset 0 4px 8px rgba(255, 255, 255, 1);
+}
+
+.btn-biometric:hover::after {
+    opacity: 1;
+}
+
+.btn-biometric:active {
+    transform: scale(1.08);
+}
+
+.btn-biometric.scanning {
+    animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse-ring {
+    0% { 
+        box-shadow: 0 20px 40px -10px rgba(102, 126, 234, 0.4),
+                    0 0 0 0 rgba(102, 126, 234, 0.7);
+    }
+    50% { 
+        box-shadow: 0 20px 40px -10px rgba(102, 126, 234, 0.4),
+                    0 0 0 24px rgba(102, 126, 234, 0);
+    }
+    100% { 
+        box-shadow: 0 20px 40px -10px rgba(102, 126, 234, 0.4),
+                    0 0 0 0 rgba(102, 126, 234, 0);
+    }
+}
+
+/* --- Disabled State --- */
+.btn:disabled {
+    background: #e2e8f0 !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+    border-color: #e2e8f0 !important;
+    opacity: 0.6;
+}
+
+.btn:disabled::before {
+    display: none;
+}
+
+.btn-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+/* Mobile button adjustments */
+@media (max-width: 640px) {
+    .btn {
+        width: 100%;
+        min-width: auto;
+        padding: 1rem 1.5rem;
+        font-size: 1rem;
+        margin: 8px 0;
+    }
+    
+    .btn-biometric {
+        width: 90px;
+        height: 90px;
+        margin: 20px auto;
+    }
+    
+    .button-group {
+        flex-direction: column;
+        width: 100%;
+    }
+}
+
+/* ==========================================
+   Input Fields
+   ========================================== */
+
+.input-container {
+    margin: 24px 0;
+    width: 100%;
+    max-width: 100%;
+}
+
+.input-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 8px;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.input-field,
+.qr-input,
+.fingerprint-input {
+    width: 100%;
+    padding: 18px 24px;
+    font-size: clamp(16px, 3vw, 18px);
+    border: 2px solid rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+    color: var(--text-main);
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.08),
+                inset 0 2px 4px rgba(255, 255, 255, 0.5);
+}
+
+.input-field:focus,
+.qr-input:focus,
+.fingerprint-input:focus {
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 8px 24px -4px rgba(102, 126, 234, 0.3),
+                0 0 0 4px rgba(102, 126, 234, 0.1),
+                inset 0 2px 4px rgba(255, 255, 255, 0.8);
+    transform: translateY(-2px);
+}
+
+.input-field::placeholder,
+.qr-input::placeholder,
+.fingerprint-input::placeholder {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.monospace {
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 2px;
+}
+
+.input-hint {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+.test-helper {
+    margin: 20px 0;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+    border-left: 4px solid #F59E0B;
+    border-radius: 12px;
+    font-size: 13px;
+    color: #92400E;
+    text-align: left;
+    box-shadow: 0 4px 12px -2px rgba(245, 158, 11, 0.2);
+}
+
+.test-helper strong {
+    color: #78350F;
+    font-weight: 700;
+    padding: 3px 8px;
+    background: white;
+    border-radius: 6px;
+    letter-spacing: 1px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* ==========================================
+   Camera Container
+   ========================================== */
+
+.camera-container {
+    position: relative;
+    width: 100%;
+    max-width: 550px;
+    height: clamp(300px, 50vh, 420px);
+    margin: 24px auto;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+    border: 3px solid rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 640px) {
+    .camera-container {
+        width: 100%;
+        height: 280px;
+        margin: 12px auto;
+    }
+    
+    .face-frame {
+        width: 160px !important;
+        height: 200px !important;
+    }
+}
+
+.camera-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+}
+
+.camera-canvas {
+    display: none;
+}
+
+.camera-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.face-guide {
+    width: clamp(200px, 40vw, 260px);
+    height: clamp(240px, 50vw, 320px);
+    border: 4px solid transparent;
+    border-radius: 50%;
+    background: linear-gradient(#000, #000) padding-box,
+                linear-gradient(145deg, #6c7cff, #5a6bef, #6c7cff) border-box;
+    background-size: 100% 100%, 200% 200%;
+    animation: pulse-face 2s ease-in-out infinite, gradient-rotate 3s linear infinite;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.65),
+                0 0 60px rgba(102, 126, 234, 0.6),
+                inset 0 0 30px rgba(102, 126, 234, 0.2);
+}
+
+@keyframes pulse-face {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+@media (max-width: 640px) {
+    .face-frame {
+        width: 160px !important;
+        height: 200px !important;
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 0.8;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+}
+
+/* ==========================================
+   Fingerprint Container
+   ========================================== */
+
+.fingerprint-container {
+    margin: 24px 0;
+    width: 100%;
+}
+
+@media (max-width: 640px) {
+    .fingerprint-container {
+        margin: 16px 0;
+    }
+}
+
+.fingerprint-visual {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 30px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.fingerprint-icon {
+    font-size: 100px;
+    opacity: 0.9;
+}
+
+.scan-line {
+    position: absolute;
+    width: 100%;
+    height: 3px;
+    background: var(--success);
+    box-shadow: 0 0 20px var(--success);
+    animation: scan 2s linear infinite;
+}
+
+@keyframes scan {
+    0% { top: 0; }
+    100% { top: 100%; }
+}
+
+/* ==========================================
+   Status Messages
+   ========================================== */
+
+.status-message {
+    min-height: 30px;
+    padding: 16px 24px;
+    margin: 20px 0;
+    border-radius: 12px;
+    font-size: clamp(14px, 2.5vw, 15px);
+    font-weight: 600;
+    display: none;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.15);
+    animation: slideDown 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.status-message.show {
+    display: block;
+}
+
+.status-message.error {
+    background: var(--bg-error);
+    border-color: var(--status-error);
+    color: #991B1B;
+}
+
+.status-message.success {
+    background: var(--bg-success);
+    border-color: var(--status-success);
+    color: #065F46;
+}
+
+.status-message.info {
+    background: #DBEAFE;
+    border-color: var(--status-wait);
+    color: #1E40AF;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   Result Screen
+   ========================================== */
+
+.result-container {
+    background: var(--bg-surface);
+    padding: clamp(40px, 8vw, 60px) clamp(24px, 6vw, 40px);
+    border-radius: 16px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--border-subtle);
+}
+
+.result-icon {
+    font-size: clamp(80px, 15vw, 120px);
+    margin-bottom: 24px;
+}
+
+.result-title {
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text-main);
+    letter-spacing: -0.5px;
+}
+
+.result-message {
+    font-size: clamp(16px, 3vw, 22px);
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+.result-details {
+    font-size: clamp(13px, 2vw, 15px);
+    color: var(--text-muted);
+    padding-top: 20px;
+    border-top: 2px solid rgba(0, 0, 0, 0.08);
+    font-weight: 400;
+}
+
+
+.result-title {
+    font-size: 42px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    color: var(--dark);
+    letter-spacing: -0.5px;
+}
+
+.result-message {
+    font-size: 22px;
+    color: var(--text-light);
+    line-height: 1.7;
+    margin-bottom: 24px;
+    font-weight: 500;
+}
+
+.result-details {
+    font-size: 15px;
+    color: var(--text-muted);
+    padding-top: 24px;
+    border-top: 2px solid rgba(0, 0, 0, 0.08);
+    font-weight: 400;
+}
+
+/* Result variants */
+.result-container.success .result-icon::before {
+    content: '✅';
+}
+
+.result-container.success .result-title {
+    color: var(--status-success);
+}
+
+.result-container.error .result-icon::before {
+    content: '❌';
+}
+
+.result-container.error .result-title {
+    color: var(--status-error);
+}
+
+.result-container.warning .result-icon::before {
+    content: '⚠️';
+}
+
+.result-container.warning .result-title {
+    color: var(--warning);
+}
+
+/* ==========================================
+   Loading Overlay
+   ========================================== */
+
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 9999;
+    padding: 20px;
+    animation: fadeIn 0.3s ease;
+}
+
+.loading-overlay.show {
+    display: flex;
+}
+
+.spinner {
+    width: 72px;
+    height: 72px;
+    border: 5px solid rgba(255, 255, 255, 0.15);
+    border-top: 5px solid #667eea;
+    border-right: 5px solid #764ba2;
+    border-radius: 50%;
+    animation: spin 1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    box-shadow: 0 0 48px rgba(102, 126, 234, 0.5);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-overlay p {
+    color: white;
+    font-size: 18px;
+    margin-top: 28px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* ==========================================
+   Responsive Design - Mobile First
+   ========================================== */
+
+/* Mobile devices (up to 640px) */
+@media (max-width: 640px) {
+    .screen {
+        padding: 10px 0;
+    }
+    
+    .screen-content {
+        width: 95%;
+        padding: 12px;
+    }
+    
+    .logo-container {
+        margin-bottom: 30px;
+    }
+    
+    .instruction-box {
+        padding: 24px !important;
+        margin-bottom: 20px;
+    }
+    
+    .step-indicator {
+        font-size: 11px;
+        padding: 8px 16px;
+    }
+    
+    .kiosk-info {
+        margin-top: 40px;
+        font-size: 13px;
+    }
+}
+
+/* Tablets (641px to 1024px) */
+@media (min-width: 641px) and (max-width: 1024px) {
+    .screen-content {
+        max-width: 650px;
+    }
+}
+
+/* Desktop (1025px and up) */
+@media (min-width: 1025px) {
+    .screen-content {
+        max-width: 700px;
+    }
+}
+
+/* Landscape mobile optimization */
+@media (max-height: 700px) and (orientation: landscape) {
+    .screen {
+        padding: 5px 0;
+    }
+    
+    .instruction-box {
+        padding: 20px !important;
+        margin-bottom: 16px;
+    }
+    
+    .logo-icon {
+        font-size: 60px !important;
+        margin-bottom: 12px;
+    }
+    
+    .camera-container {
+        height: 240px !important;
+    }
+}
+
+
+@media (max-width: 480px) {
+    .logo-icon {
+        font-size: 80px;
+    }
+    
+    .screen-content h1 {
+        font-size: 28px;
+    }
+    
+    .instruction-box {
+        padding: 30px 20px;
+    }
+    
+    .instruction-icon {
+        font-size: 60px;
+    }
+}

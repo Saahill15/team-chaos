@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zero-Trust Student Attendance Kiosk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="schoolhub.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="screen active">
+        <div class="screen-content">
+            <div class="kiosk-header">
+                <div class="kiosk-icon">🔐</div>
+                <h1 class="kiosk-title">Zero-Trust Attendance Kiosk</h1>
+                <p class="kiosk-subtitle">Secure Multi-Factor Student Verification</p>
+            </div>
+            
+            <div class="verification-flow">
+                <div class="flow-step">
+                    <div class="step-icon">📱</div>
+                    <div class="step-label">QR Code</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="step-icon">👤</div>
+                    <div class="step-label">Face Scan</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="step-icon">👆</div>
+                    <div class="step-label">Fingerprint</div>
+                </div>
+            </div>
+            
+            <div class="cta-container">
+                <button id="startBtn" class="btn btn-primary btn-pill">
+                    <span class="btn-icon">🚀</span>
+                    Start Verification
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Screen -->
+    <div id="qrScreen" class="screen">
+        <div class="screen-content">
+            <div class="step-indicator">Step 1 of 3</div>
+            <div class="instruction-box">
+                <div class="instruction-icon">📱</div>
+                <h2 class="instruction-title">Scan Your QR Code</h2>
+                <p class="instruction-text">Enter your student QR code to begin verification</p>
+            </div>
+            
+            <div class="input-container">
+                <label for="qrInput" class="input-label">QR Code</label>
+                <input 
+                    type="text" 
+                    id="qrInput" 
+                    class="input-field monospace" 
+                    placeholder="A101" 
+                    maxlength="20"
+                    autocomplete="off"
+                />
+            </div>
+            
+            <div class="test-helper">
+                💡 Quick Test: Try <strong>A101</strong>, <strong>A102</strong>, or <strong>A103</strong>
+            </div>
+            <div class="status-message" id="qrStatus"></div>
+            <div class="button-group">
+                <button id="qrCancelBtn" class="btn btn-ghost btn-pill">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Face Recognition Screen -->
+    <div id="faceScreen" class="screen">
+        <div class="screen-content">
+            <div class="step-indicator">Step 2 of 3</div>
+            <div class="instruction-box">
+                <div class="instruction-icon">👤</div>
+                <h2 class="instruction-title">Face Verification</h2>
+                <p class="instruction-text">Position your face in the camera view and capture</p>
+            </div>
+            
+            <div class="camera-container">
+                <video id="faceVideo" class="camera-video" autoplay playsinline></video>
+                <canvas id="faceCanvas" style="display: none;"></canvas>
+                <div class="camera-overlay">
+                    <div class="face-guide"></div>
+                </div>
+            </div>
+            
+            <div class="status-message" id="faceStatus"></div>
+            <button id="captureBtn" class="btn btn-biometric" title="Capture Face">
+                📸
+            </button>
+            <div class="button-group">
+                <button id="faceCancelBtn" class="btn btn-ghost btn-pill">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fingerprint Screen -->
+    <div id="fingerprintScreen" class="screen">
+        <div class="screen-content">
+            <div class="step-indicator">Step 3 of 3</div>
+            <div class="instruction-box">
+                <div class="instruction-icon">👆</div>
+                <h2 class="instruction-title">Fingerprint Authentication</h2>
+                <p class="instruction-text">Enter your fingerprint ID to complete verification</p>
+            </div>
+            
+            <div class="input-container">
+                <label for="fingerprintInput" class="input-label">Fingerprint ID</label>
+                <input 
+                    type="text" 
+                    id="fingerprintInput" 
+                    class="input-field monospace" 
+                    placeholder="12345" 
+                    maxlength="20"
+                    autocomplete="off"
+                />
+            </div>
+            
+            <div class="test-helper">
+                💡 Quick Test: Try <strong>12345</strong>, <strong>67890</strong>, or <strong>11111</strong>
+            </div>
+            <div class="status-message" id="fingerprintStatus"></div>
+            <div class="button-group">
+                <button id="fingerprintSubmitBtn" class="btn btn-primary btn-pill">
+                    <span class="btn-icon">✓</span>
+                    Submit Fingerprint
+                </button>
+                <button id="fingerprintCancelBtn" class="btn btn-ghost btn-pill">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultScreen" class="screen">
+        <div class="screen-content">
+            <div class="result-container">
+                <div id="resultIcon" class="result-icon"></div>
+                <h2 id="resultTitle" class="result-title"></h2>
+                <p id="resultMessage" class="result-message"></p>
+                <div id="resultDetails" class="result-details"></div>
+            </div>
+            <div class="button-group">
+                <button id="resetBtn" class="btn btn-primary btn-pill">
+                    <span class="btn-icon">🔄</span>
+                    Next Student
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p id="loadingText">Processing...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="camera.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
