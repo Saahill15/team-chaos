@@ -7,7 +7,7 @@ const TESS_CONFIG = {
     // Server Configuration
     // Change this to your server's IP address when accessing from another PC
     SERVER_IP: '192.168.0.217',  // Current server IP
-    SERVER_PORT: 5000,
+    SERVER_PORT: 5001,
     
     // Environment (change to 'network' when accessing from another PC)
     MODE: 'local',  // 'local' or 'network'

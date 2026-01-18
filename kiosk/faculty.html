@@ -50,7 +50,7 @@
                 <div class="status-message" id="loginStatus"></div>
                 
                 <div class="button-group">
-                    <button id="loginBtn" class="btn btn-primary btn-pill">
+                    <button id="loginBtn" class="btn btn-primary btn-pill" onclick="handleLogin()">
                         <span class="btn-icon">🔓</span>
                         Sign In
                     </button>
@@ -67,10 +67,20 @@
                     <h1 class="dashboard-title">Attendance Dashboard</h1>
                     <p class="dashboard-subtitle" id="facultyName">Welcome, Faculty</p>
                 </div>
-                <button id="logoutBtn" class="btn btn-ghost btn-pill btn-sm">
-                    <span class="btn-icon">🚪</span>
-                    Logout
-                </button>
+                <div class="header-actions">
+                    <a href="/analytics_page" class="btn btn-primary btn-pill btn-sm">
+                        <span class="btn-icon">📊</span>
+                        Analytics
+                    </a>
+                    <a href="/student-registration.html" class="btn btn-primary btn-pill btn-sm">
+                        <span class="btn-icon">➕</span>
+                        Add Student
+                    </a>
+                    <button id="logoutBtn" class="btn btn-ghost btn-pill btn-sm">
+                        <span class="btn-icon">🚪</span>
+                        Logout
+                    </button>
+                </div>
             </div>
 
             <!-- Statistics Cards -->
@@ -97,8 +107,97 @@
                 </div>
             </div>
 
+            <!-- Quick Actions Panel -->
+            <div class="quick-actions-panel">
+                <h3 class="quick-actions-title">⚡ Quick Actions</h3>
+                <div class="quick-actions-grid">
+                    <button class="quick-action-btn" onclick="window.location.href='/student-registration.html'">
+                        <span class="qa-icon">➕</span>
+                        <span class="qa-label">Add Student</span>
+                    </button>
+                    <button class="quick-action-btn" onclick="window.open('/api/students', '_blank')">
+                        <span class="qa-icon">👥</span>
+                        <span class="qa-label">View All Students</span>
+                    </button>
+                    <button class="quick-action-btn" onclick="window.location.href='/analytics_page'">
+                        <span class="qa-icon">📊</span>
+                        <span class="qa-label">Analytics</span>
+                    </button>
+                    <button class="quick-action-btn" onclick="window.location.href='/kiosk'">
+                        <span class="qa-icon">🖥️</span>
+                        <span class="qa-label">Kiosk Mode</span>
+                    </button>
+                    <button class="quick-action-btn" onclick="exportToCSV()">
+                        <span class="qa-icon">📥</span>
+                        <span class="qa-label">Export Data</span>
+                    </button>
+                    <button class="quick-action-btn" onclick="showHelp()">
+                        <span class="qa-icon">❓</span>
+                        <span class="qa-label">Help & Support</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Two Column Layout for Activity and Alerts -->
+            <div class="dashboard-columns">
+                <!-- Recent Activity Feed -->
+                <div class="activity-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">🔔 Recent Activity</h3>
+                        <span class="live-indicator">● LIVE</span>
+                    </div>
+                    <div class="activity-feed" id="activityFeed">
+                        <div class="activity-item">
+                            <span class="activity-icon">✅</span>
+                            <div class="activity-content">
+                                <p class="activity-text">Loading recent activity...</p>
+                                <span class="activity-time">Just now</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts Panel -->
+                <div class="alerts-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">⚠️ Alerts & Notifications</h3>
+                        <span class="alert-count" id="alertCount">0</span>
+                    </div>
+                    <div class="alerts-feed" id="alertsFeed">
+                        <div class="alert-item info">
+                            <span class="alert-icon">ℹ️</span>
+                            <div class="alert-content">
+                                <p class="alert-text">System is operating normally</p>
+                                <span class="alert-time">Today</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Filters -->
             <div class="filters-section">
+                <div class="filter-group full-width">
+                    <label class="filter-label">Quick Date Range</label>
+                    <div class="quick-date-buttons">
+                        <button type="button" class="quick-date-btn" onclick="setQuickDate('today')">
+                            <span class="btn-icon">📅</span>
+                            Today
+                        </button>
+                        <button type="button" class="quick-date-btn" onclick="setQuickDate('week')">
+                            <span class="btn-icon">📆</span>
+                            This Week
+                        </button>
+                        <button type="button" class="quick-date-btn" onclick="setQuickDate('month')">
+                            <span class="btn-icon">🗓️</span>
+                            This Month
+                        </button>
+                        <button type="button" class="quick-date-btn" onclick="setQuickDate('all')">
+                            <span class="btn-icon">∞</span>
+                            All Time
+                        </button>
+                    </div>
+                </div>
                 <div class="filter-group">
                     <label class="filter-label">Date Range</label>
                     <div class="filter-row">

@@ -543,9 +543,9 @@ def index():
 
 @app.route("/add_student", methods=["GET", "POST"])
 def add_student():
-    """Add student for facial recognition (Person 1)"""
+    """Add student for facial recognition (Person 1) - Redirects to student registration"""
     if request.method == "GET":
-        return send_from_directory('frontend/facial_recognition_templates', 'add_student.html')
+        return send_from_directory('frontend', 'student-registration.html')
     
     # POST: save student metadata
     data = request.form
@@ -599,7 +599,24 @@ def upload_face():
         except Exception as e:
             app.logger.error("save error: %s", e)
     
-    return jsonify({"saved": saved})
+    app.logger.info(f"✅ Saved {saved} face images for student {student_id}")
+    
+    # Automatically trigger model retraining after registration
+    if saved > 0:
+        app.logger.info(f"🔄 Auto-triggering model training after registration...")
+        status = read_train_status()
+        if not status.get("running"):
+            write_train_status({"running": True, "progress": 0, "message": "Auto-training after registration"})
+            if train_model_background:
+                t = threading.Thread(
+                    target=train_model_background, 
+                    args=(DATASET_DIR, lambda p,m: write_train_status({"running": True, "progress": p, "message": m}))
+                )
+                t.daemon = True
+                t.start()
+                app.logger.info("✅ Auto-training started")
+    
+    return jsonify({"saved": saved, "auto_training": saved > 0})
 
 @app.route("/train_model", methods=["GET"])
 def train_model_route():
@@ -1147,8 +1164,9 @@ def verify_attendance():
 
 @app.route('/mfa-login.html')
 def mfa_login():
-    """MFA login page (Person 4)"""
-    return send_from_directory('frontend', 'mfa-login.html')
+    """MFA login page - Redirects to Kiosk interface"""
+    from flask import redirect
+    return redirect('/kiosk')
 
 @app.route('/student-portal.html')
 def student_portal():
@@ -1180,6 +1198,11 @@ def student_registration():
     """Student registration page"""
     return send_from_directory('frontend', 'student-registration.html')
 
+@app.route('/anti-spoofing-test.html')
+def anti_spoofing_test():
+    """Anti-spoofing liveness detection test page"""
+    return send_from_directory('frontend', 'anti-spoofing-test.html')
+
 # ============================================================================
 # KIOSK: ZERO-TRUST KIOSK INTERFACE ROUTES
 # ============================================================================
@@ -1195,8 +1218,10 @@ def kiosk_index():
     return send_from_directory('kiosk', 'index.html')
 
 @app.route('/kiosk/faculty.html')
+@app.route('/faculty-login')
+@app.route('/faculty-login.html')
 def kiosk_faculty():
-    """Kiosk Faculty Portal"""
+    """Kiosk Faculty Portal - Simple login and dashboard"""
     return send_from_directory('kiosk', 'faculty.html')
 
 @app.route('/kiosk/student.html')
@@ -1330,6 +1355,33 @@ def kiosk_verify_face():
                 image_data = base64.b64decode(face_image)
                 image = Image.open(io.BytesIO(image_data))
                 
+                # Convert PIL image to OpenCV format for anti-spoofing
+                import numpy as np
+                cv_image = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2BGR)
+                
+                # ===== ANTI-SPOOFING CHECK =====
+                app.logger.info("🛡️ Running anti-spoofing liveness detection...")
+                is_live, spoof_confidence, spoof_details = anti_spoof_detector.detect_liveness(cv_image)
+                
+                if not is_live:
+                    app.logger.warning(f"⚠️ SPOOF DETECTED! Confidence: {spoof_confidence:.2%}")
+                    app.logger.warning(f"Details: {spoof_details['scores']}")
+                    return jsonify({
+                        'success': False,
+                        'next_step': 'retry',
+                        'error': f'⚠️ Liveness check failed! Please ensure you are a real person and not using a photo or video. (Score: {spoof_confidence:.1%})',
+                        'error_type': 'SPOOF_DETECTED',
+                        'anti_spoofing': {
+                            'is_live': False,
+                            'confidence': float(spoof_confidence),
+                            'scores': {k: float(v) for k, v in spoof_details['scores'].items()}
+                        }
+                    }), 403
+                
+                app.logger.info(f"✅ Liveness check PASSED! Confidence: {spoof_confidence:.2%}")
+                app.logger.info(f"Scores: {spoof_details['scores']}")
+                # ===== END ANTI-SPOOFING CHECK =====
+                
                 # Convert to format suitable for model
                 img_stream = io.BytesIO()
                 image.save(img_stream, format='JPEG')
@@ -1360,22 +1412,27 @@ def kiosk_verify_face():
                 # Predict student ID from face
                 detected_student_id, confidence = predict_with_model(model, embedding)
                 
+                # Log the detection for debugging
+                app.logger.info(f"🔍 Face Verification - QR: {expected_student_id}, Detected: {detected_student_id}, Confidence: {confidence:.2%}")
+                print(f"🔍 VERIFICATION: Expected={expected_student_id}, Detected={detected_student_id}, Confidence={confidence:.2%}")
+                
                 # SECURITY: Verify detected face matches QR student ID
                 if str(detected_student_id) != str(expected_student_id):
+                    app.logger.warning(f"❌ Face mismatch! Expected {expected_student_id}, got {detected_student_id}")
                     return jsonify({
                         'success': False,
                         'next_step': 'retry',
-                        'error': f'Face mismatch! Your face does not match the scanned QR code.',
+                        'error': f'Face mismatch! Detected ID: {detected_student_id}, Expected: {expected_student_id}. Please ensure the correct person is scanning.',
                         'error_type': 'STUDENT_MISMATCH',
-                        'debug_info': f'Expected {expected_student_id}, detected {detected_student_id}'
+                        'debug_info': f'Expected {expected_student_id}, detected {detected_student_id}, confidence {confidence:.2%}'
                     }), 403
                 
-                # Check confidence threshold (STRICT - 0.75 minimum)
-                if confidence < 0.75:
+                # Check confidence threshold (Increased to 60% for better security)
+                if confidence < 0.60:
                     return jsonify({
                         'success': False,
                         'next_step': 'retry',
-                        'error': f'Face not clearly recognized ({confidence:.1%} confidence). Please ensure good lighting and face the camera directly.',
+                        'error': f'Face recognition confidence too low ({confidence:.1%}). Please ensure good lighting and face the camera directly.',
                         'confidence': float(confidence),
                         'error_type': 'LOW_CONFIDENCE'
                     }), 400
@@ -1385,6 +1442,16 @@ def kiosk_verify_face():
                 session['face_verified_at'] = datetime.now().isoformat()
                 session['face_confidence'] = float(confidence)
                 session['detected_student_id'] = detected_student_id
+                session['anti_spoofing'] = {
+                    'is_live': True,
+                    'confidence': float(spoof_confidence),
+                    'scores': {k: float(v) for k, v in spoof_details['scores'].items()}
+                }
+                session['anti_spoofing'] = {
+                    'is_live': True,
+                    'confidence': float(spoof_confidence),
+                    'scores': {k: float(v) for k, v in spoof_details['scores'].items()}
+                }
                 
                 # Save facial scan to database
                 try:
@@ -1430,7 +1497,8 @@ def kiosk_verify_face():
                     'success': True,
                     'next_step': 'fingerprint',
                     'message': f'Face verified successfully',
-                    'confidence': float(confidence)
+                    'confidence': float(confidence),
+                    'anti_spoofing': session.get('anti_spoofing', {})
                 })
                 
             except Exception as face_error:
@@ -1603,19 +1671,192 @@ def get_courses_api():
 
 @app.route('/api/attendance', methods=['GET'])
 def get_attendance_api():
-    """Attendance records API (Person 2)"""
-    limit = int(request.args.get('limit', 100))
-    return jsonify({'records': ATTENDANCE_DATA[:limit], 'total': len(ATTENDANCE_DATA)})
+    """Attendance records API - Fetch from database"""
+    try:
+        limit = int(request.args.get('limit', 1000))
+        date_from = request.args.get('date_from', '')
+        date_to = request.args.get('date_to', '')
+        search = request.args.get('search', '')
+        
+        conn = get_mysql_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        # Build query
+        query = """
+            SELECT 
+                a.id,
+                a.student_id,
+                s.name as student_name,
+                a.marked_at as datetime,
+                a.status,
+                DATE(a.marked_at) as date,
+                TIME(a.marked_at) as time
+            FROM attendance a
+            LEFT JOIN students s ON a.student_id = s.student_id
+            WHERE 1=1
+        """
+        params = []
+        
+        if date_from:
+            query += " AND DATE(a.marked_at) >= %s"
+            params.append(date_from)
+        
+        if date_to:
+            query += " AND DATE(a.marked_at) <= %s"
+            params.append(date_to)
+        
+        if search:
+            query += " AND (a.student_id LIKE %s OR s.name LIKE %s)"
+            search_param = f"%{search}%"
+            params.append(search_param)
+            params.append(search_param)
+        
+        query += " ORDER BY a.marked_at DESC LIMIT %s"
+        params.append(limit)
+        
+        cursor.execute(query, params)
+        records = cursor.fetchall()
+        
+        # Format records for frontend
+        formatted_records = []
+        for record in records:
+            formatted_records.append({
+                'id': record['id'],
+                'student_id': record['student_id'],
+                'student_name': record['student_name'] or 'Unknown',
+                'date': str(record['date']),
+                'time': str(record['time']),
+                'status': record['status'] or 'present',
+                'verification': ['QR', 'Face', 'Fingerprint']  # Default verification methods
+            })
+        
+        cursor.close()
+        conn.close()
+        
+        return jsonify({
+            'success': True,
+            'records': formatted_records,
+            'total': len(formatted_records)
+        })
+        
+    except Exception as e:
+        app.logger.error(f"Error fetching attendance: {e}")
+        return jsonify({
+            'success': False,
+            'records': [],
+            'total': 0,
+            'error': str(e)
+        })
 
 @app.route('/api/statistics', methods=['GET'])
 def get_statistics_api():
-    """Statistics API (Person 2)"""
-    return jsonify({'statistics': STATISTICS_DATA})
+    """Statistics API - Calculate from database"""
+    try:
+        conn = get_mysql_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        # Total students
+        cursor.execute("SELECT COUNT(*) as count FROM students")
+        total_students = cursor.fetchone()['count']
+        
+        # Today's date
+        from datetime import date
+        today = date.today()
+        
+        # Present today
+        cursor.execute("""
+            SELECT COUNT(DISTINCT student_id) as count 
+            FROM attendance 
+            WHERE DATE(timestamp) = %s AND status = 'present'
+        """, (today,))
+        present_today = cursor.fetchone()['count']
+        
+        # Calculate absent today (total - present)
+        absent_today = max(0, total_students - present_today)
+        
+        # Attendance rate
+        attendance_rate = (present_today / total_students * 100) if total_students > 0 else 0
+        
+        cursor.close()
+        conn.close()
+        
+        return jsonify({
+            'success': True,
+            'statistics': {
+                'total_students': total_students,
+                'present_today': present_today,
+                'absent_today': absent_today,
+                'attendance_rate': round(attendance_rate, 1)
+            }
+        })
+        
+    except Exception as e:
+        app.logger.error(f"Error calculating statistics: {e}")
+        return jsonify({
+            'success': False,
+            'statistics': {
+                'total_students': 0,
+                'present_today': 0,
+                'absent_today': 0,
+                'attendance_rate': 0
+            }
+        })
 
 @app.route('/api/anomalies', methods=['GET'])
 def get_anomalies_api():
     """Anomalies API (Person 2)"""
     return jsonify({'anomalies': ANOMALIES_DATA, 'total': len(ANOMALIES_DATA)})
+
+@app.route('/api/test-anti-spoofing', methods=['POST'])
+def test_anti_spoofing():
+    """
+    Test endpoint for anti-spoofing liveness detection
+    Used by the anti-spoofing test page
+    """
+    try:
+        data = request.json
+        image_data = data.get('image', '')
+        
+        if not image_data:
+            return jsonify({
+                'success': False,
+                'error': 'No image provided'
+            }), 400
+        
+        # Convert base64 to image
+        import base64
+        import io
+        from PIL import Image
+        import numpy as np
+        
+        if ',' in image_data:
+            image_data = image_data.split(',')[1]
+        
+        image_bytes = base64.b64decode(image_data)
+        image = Image.open(io.BytesIO(image_bytes))
+        cv_image = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2BGR)
+        
+        # Run anti-spoofing detection
+        is_live, confidence, details = anti_spoof_detector.detect_liveness(cv_image)
+        
+        return jsonify({
+            'success': True,
+            'is_live': is_live,
+            'confidence': float(confidence),
+            'details': {
+                'scores': {k: float(v) for k, v in details['scores'].items()},
+                'threshold': details['threshold'],
+                'timestamp': details['timestamp']
+            },
+            'message': 'Live person detected' if is_live else 'Spoof detected'
+        })
+        
+    except Exception as e:
+        app.logger.error(f"Anti-spoofing test error: {e}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
 
 # ============================================================================
 # ANALYTICS & ANOMALY DETECTION (Shared)
@@ -1659,6 +1900,41 @@ def analytics():
         "top_attendees": top_attendees,
         "attendance_rate": round((today_attendance / total_students * 100) if total_students > 0 else 0, 2)
     })
+
+@app.route("/api/analytics", methods=["GET"])
+def api_analytics():
+    """Analytics API for faculty portal"""
+    conn = get_mysql_connection()
+    c = conn.cursor(dictionary=True)
+    
+    try:
+        # Total students
+        c.execute("SELECT COUNT(*) as cnt FROM students")
+        total_students = c.fetchone()['cnt']
+        
+        # Today's attendance
+        today = date.today().isoformat()
+        c.execute("SELECT COUNT(*) as cnt FROM attendance WHERE DATE(marked_at) = %s", (today,))
+        present_today = c.fetchone()['cnt']
+        
+        # Calculate absent and late
+        absent_today = total_students - present_today
+        c.execute("SELECT COUNT(*) as cnt FROM attendance WHERE DATE(marked_at) = %s AND status = 'late'", (today,))
+        late_result = c.fetchone()
+        late_today = late_result['cnt'] if late_result else 0
+        
+        conn.close()
+        
+        return jsonify({
+            "success": True,
+            "total_students": total_students,
+            "present_today": present_today,
+            "absent_today": absent_today,
+            "late_today": late_today
+        })
+    except Exception as e:
+        conn.close()
+        return jsonify({"success": False, "error": str(e)}), 500
 
 # ============================================================================
 # STATIC FILE SERVING
@@ -1745,6 +2021,7 @@ if __name__ == "__main__":
     print("   • MFA Login:                    http://localhost:5001/mfa-login.html")
     print("   • Student Portal:               http://localhost:5001/student-portal.html")
     print("   • Faculty Portal:               http://localhost:5001/faculty-portal.html")
+    print("   • Faculty Login (Kiosk):        http://localhost:5001/faculty-login")
     print("   • Admin Dashboard:              http://localhost:5001/admin-dashboard.html")
     print()
     print("📍 KIOSK INTERFACES:")

@@ -103,15 +103,20 @@ function loadTabData(tabName) {
 async function loadOverviewData() {
     try {
         // Fetch real data from API
-        const response = await fetch('/api/analytics');
+        const response = await fetch('http://localhost:5001/api/analytics');
         const apiData = await response.json();
         
         if (apiData.success) {
             // Update metrics with real data
-            document.getElementById('totalStudents').textContent = apiData.total_students || 0;
-            document.getElementById('totalCourses').textContent = apiData.top_attendees?.length || 0;
-            document.getElementById('avgAttendance').textContent = apiData.attendance_rate + '%' || '0%';
-            document.getElementById('atRiskStudents').textContent = apiData.absent_today || 0;
+            const totalStudents = apiData.total_students || 0;
+            const presentToday = apiData.present_today || 0;
+            const absentToday = apiData.absent_today || 0;
+            const attendanceRate = totalStudents > 0 ? Math.round((presentToday / totalStudents) * 100) : 0;
+            
+            document.getElementById('totalStudents').textContent = totalStudents;
+            document.getElementById('totalCourses').textContent = presentToday + absentToday;
+            document.getElementById('avgAttendance').textContent = attendanceRate + '%';
+            document.getElementById('atRiskStudents').textContent = absentToday;
             
             // Update charts with real data
             updateAttendanceTrendChart(apiData);
@@ -294,18 +299,18 @@ async function searchStudent() {
         showLoading();
         
         // Fetch real data from API
-        const response = await fetch(`/api/students?id=${studentId}`);
+        const response = await fetch(`http://localhost:5001/api/students?id=${studentId}`);
         const studentsData = await response.json();
         
-        if (studentsData.success && studentsData.students.length > 0) {
+        if (studentsData.success && studentsData.students && studentsData.students.length > 0) {
             const student = studentsData.students[0];
             
             // Fetch attendance for this student
-            const attendanceResponse = await fetch(`/api/attendance?student_id=${studentId}`);
+            const attendanceResponse = await fetch(`http://localhost:5001/api/attendance?student_id=${studentId}`);
             const attendanceData = await attendanceResponse.json();
             
             const studentData = {
-                id: student.student_id,
+                id: student.student_id || student.id,
                 name: student.name,
                 department: student.department,
                 email: student.email,

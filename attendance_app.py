@@ -416,6 +416,10 @@ class SimpleAttendanceApp:
         print("="*60 + "\n")
         print("📱 STEP 1: Show QR Code from ID Card to camera...")
         
+        # Create named window and set focus
+        cv2.namedWindow('Multi-Factor Attendance System', cv2.WINDOW_NORMAL)
+        cv2.setWindowProperty('Multi-Factor Attendance System', cv2.WND_PROP_TOPMOST, 1)
+        
         face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
         qr_detector = cv2.QRCodeDetector()
         input_text = ""
@@ -587,11 +591,13 @@ class SimpleAttendanceApp:
             # Show frame
             cv2.imshow('Multi-Factor Attendance System', display_frame)
             
-            # Handle key press
-            key = cv2.waitKey(1) & 0xFF
-            if key == ord('q'):
+            # Handle key press (increase wait time for better key capture)
+            key = cv2.waitKey(30) & 0xFF
+            if key == ord('q') or key == ord('Q'):
+                print("\n🚪 Quitting application...")
                 break
-            elif key == ord('r'):
+            elif key == ord('r') or key == ord('R'):
+                print("\n🔄 Resetting authentication...")
                 self.reset_authentication()
                 input_text = ""
                 self.fingerprint_input = ""
@@ -661,8 +667,51 @@ def main():
     
     @flask_app.route('/')
     def index():
-        """Redirect to kiosk"""
-        return send_from_directory(frontend_path, 'index.html')
+        """Serve the main attendance UI"""
+        return send_from_directory(os.path.dirname(__file__), 'attendance_ui.html')
+    
+    @flask_app.route('/api/status', methods=['GET'])
+    def get_status():
+        """Get current system status and stage"""
+        try:
+            stage = app.current_stage
+            student_id = app.current_student_id
+            
+            status = {
+                'success': True,
+                'stage': stage,
+                'student_id': student_id,
+                'student_name': None,
+                'student_course': None,
+                'error': None
+            }
+            
+            # If we have a student ID, get their info
+            if student_id:
+                try:
+                    conn = mysql.connector.connect(
+                        host='localhost',
+                        user='root',
+                        password='',
+                        database='tess_db',
+                        port=3307
+                    )
+                    cursor = conn.cursor(dictionary=True)
+                    cursor.execute('SELECT name, department FROM students WHERE student_id = %s', (student_id,))
+                    student = cursor.fetchone()
+                    cursor.close()
+                    conn.close()
+                    
+                    if student:
+                        status['student_name'] = student['name']
+                        status['student_course'] = student['department']
+                except Exception as e:
+                    print(f"Error fetching student info: {e}")
+            
+            return jsonify(status), 200
+            
+        except Exception as e:
+            return jsonify({'success': False, 'error': str(e)}), 500
     
     # API Endpoints
     @flask_app.route('/api/register-student', methods=['POST'])

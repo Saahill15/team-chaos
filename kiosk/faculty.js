@@ -32,37 +32,57 @@ let facultyState = {
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    console.log('✅ DOMContentLoaded fired');
     setupEventListeners();
     setDefaultDates();
+    console.log('✅ Setup complete');
 });
 
 function setupEventListeners() {
     // Login
-    document.getElementById('loginBtn').addEventListener('click', handleLogin);
-    document.getElementById('facultyId').addEventListener('keypress', (e) => {
+    const loginBtn = document.getElementById('loginBtn');
+    const facultyId = document.getElementById('facultyId');
+    const facultyPin = document.getElementById('facultyPin');
+    
+    if (loginBtn) loginBtn.addEventListener('click', handleLogin);
+    if (facultyId) facultyId.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') handleLogin();
     });
-    document.getElementById('facultyPin').addEventListener('keypress', (e) => {
+    if (facultyPin) facultyPin.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') handleLogin();
     });
     
     // Dashboard
-    document.getElementById('logoutBtn').addEventListener('click', handleLogout);
-    document.getElementById('applyFiltersBtn').addEventListener('click', applyFilters);
-    document.getElementById('clearFiltersBtn').addEventListener('click', clearFilters);
-    document.getElementById('exportBtn').addEventListener('click', exportToCSV);
-    document.getElementById('refreshBtn').addEventListener('click', refreshRecords);
+    const logoutBtn = document.getElementById('logoutBtn');
+    const applyFiltersBtn = document.getElementById('applyFiltersBtn');
+    const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const prevPageBtn = document.getElementById('prevPageBtn');
+    const nextPageBtn = document.getElementById('nextPageBtn');
     
-    // Pagination
-    document.getElementById('prevPageBtn').addEventListener('click', () => changePage(-1));
-    document.getElementById('nextPageBtn').addEventListener('click', () => changePage(1));
+    if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+    if (applyFiltersBtn) applyFiltersBtn.addEventListener('click', applyFilters);
+    if (clearFiltersBtn) clearFiltersBtn.addEventListener('click', clearFilters);
+    if (exportBtn) exportBtn.addEventListener('click', exportToCSV);
+    if (refreshBtn) refreshBtn.addEventListener('click', refreshRecords);
+    if (prevPageBtn) prevPageBtn.addEventListener('click', () => changePage(-1));
+    if (nextPageBtn) nextPageBtn.addEventListener('click', () => changePage(1));
 }
 
 function setDefaultDates() {
-    const today = new Date();
-    const todayStr = today.toISOString().split('T')[0];
-    document.getElementById('dateFrom').value = todayStr;
-    document.getElementById('dateTo').value = todayStr;
+    try {
+        const today = new Date();
+        const todayStr = today.toISOString().split('T')[0];
+        
+        const dateFromEl = document.getElementById('dateFrom');
+        const dateToEl = document.getElementById('dateTo');
+        
+        if (dateFromEl) dateFromEl.value = todayStr;
+        if (dateToEl) dateToEl.value = todayStr;
+    } catch (error) {
+        console.error('Error setting default dates:', error);
+    }
 }
 
 // ==========================================
@@ -70,25 +90,32 @@ function setDefaultDates() {
 // ==========================================
 
 function showScreen(screenId) {
+    console.log('🖥️ showScreen called:', screenId);
     document.querySelectorAll('.screen').forEach(screen => {
         screen.classList.remove('active');
     });
     const targetScreen = document.getElementById(screenId);
+    console.log('🖥️ Target screen found:', !!targetScreen);
     if (targetScreen) {
         targetScreen.classList.add('active');
+        console.log('🖥️ Screen activated');
     }
 }
 
 function showLoading(message = 'Loading...') {
+    console.log('📂 showLoading called:', message);
     const overlay = document.getElementById('loadingOverlay');
     const text = document.getElementById('loadingText');
-    text.textContent = message;
-    overlay.classList.add('show');
+    console.log('📂 Elements:', { overlay: !!overlay, text: !!text });
+    if (text) text.textContent = message;
+    if (overlay) overlay.classList.add('show');
 }
 
 function hideLoading() {
+    console.log('📂 hideLoading called');
     const overlay = document.getElementById('loadingOverlay');
-    overlay.classList.remove('show');
+    console.log('📂 Overlay element:', !!overlay);
+    if (overlay) overlay.classList.remove('show');
 }
 
 function showStatus(elementId, message, type = 'info') {
@@ -107,38 +134,93 @@ function hideStatus(elementId) {
 // ==========================================
 
 async function handleLogin() {
-    const facultyId = document.getElementById('facultyId').value.trim();
-    const facultyPin = document.getElementById('facultyPin').value.trim();
-    
-    if (!facultyId || !facultyPin) {
-        showStatus('loginStatus', 'Please enter both Faculty ID and PIN', 'error');
-        return;
-    }
-    
-    hideStatus('loginStatus');
-    showLoading('Authenticating...');
-    
+    console.log('🔐 handleLogin called!');
     try {
-        // For demo purposes - simulate API call
-        await simulateDelay(1000);
+        const facultyIdInput = document.getElementById('facultyId');
+        const facultyPinInput = document.getElementById('facultyPin');
+        const loginStatusEl = document.getElementById('loginStatus');
         
-        // Mock authentication
+        console.log('📋 Elements found:', {
+            facultyIdInput: !!facultyIdInput,
+            facultyPinInput: !!facultyPinInput,
+            loginStatusEl: !!loginStatusEl
+        });
+        
+        if (!facultyIdInput || !facultyPinInput) {
+            console.error('❌ Form elements missing!');
+            if (loginStatusEl) loginStatusEl.innerHTML = '❌ Form elements missing';
+            return;
+        }
+        
+        const facultyId = facultyIdInput.value.trim();
+        const facultyPin = facultyPinInput.value.trim();
+        
+        console.log('📝 Input values:', {
+            facultyId: facultyId,
+            facultyPinLength: facultyPin.length
+        });
+        
+        if (!facultyId || !facultyPin) {
+            console.warn('⚠️ Empty credentials');
+            if (loginStatusEl) {
+                loginStatusEl.innerHTML = '❌ Please enter both Faculty ID and PIN';
+                loginStatusEl.className = 'status-message show error';
+            }
+            return;
+        }
+        
+        // Clear status and show loading
+        if (loginStatusEl) loginStatusEl.className = 'status-message';
+        showLoading('Authenticating...');
+        console.log('⏳ Showing loading overlay');
+        
+        // Simulate authentication delay
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Check credentials
+        console.log('🔍 Checking credentials...');
         if (facultyId === 'FAC001' && facultyPin === '1234') {
+            console.log('✅ Credentials correct!');
+            
+            // Set faculty state
             facultyState.faculty_id = facultyId;
             facultyState.faculty_name = 'Dr. Sarah Johnson';
             facultyState.auth_token = 'mock_token_' + Date.now();
             
             hideLoading();
-            document.getElementById('facultyName').textContent = `Welcome, ${facultyState.faculty_name}`;
+            console.log('✅ Hidden loading');
+            
+            // Update welcome message
+            const welcomeEl = document.getElementById('facultyName');
+            console.log('Welcome element:', !!welcomeEl);
+            if (welcomeEl) {
+                welcomeEl.textContent = 'Welcome, ' + facultyState.faculty_name;
+            }
+            
+            console.log('📊 Showing dashboard screen');
+            // Show dashboard
             showScreen('dashboardScreen');
+            
+            // Load dashboard data
+            console.log('📈 Loading dashboard data...');
             await loadDashboardData();
+            console.log('✅ Dashboard loaded');
         } else {
+            console.log('❌ Invalid credentials!');
             hideLoading();
-            showStatus('loginStatus', 'Invalid credentials. Try FAC001 / 1234', 'error');
+            if (loginStatusEl) {
+                loginStatusEl.innerHTML = '❌ Invalid credentials. Try FAC001 / 1234';
+                loginStatusEl.className = 'status-message show error';
+            }
         }
     } catch (error) {
+        console.error('💥 Login error:', error);
         hideLoading();
-        showStatus('loginStatus', 'Login failed. Please try again.', 'error');
+        const loginStatusEl = document.getElementById('loginStatus');
+        if (loginStatusEl) {
+            loginStatusEl.innerHTML = '❌ Login failed: ' + error.message;
+            loginStatusEl.className = 'status-message show error';
+        }
     }
 }
 
@@ -175,6 +257,12 @@ async function loadDashboardData() {
             loadRecords()
         ]);
         
+        // Update activity feed and alerts
+        updateActivityFeed();
+        updateAlertsPanel();
+        
+        // Small delay to ensure rendering
+        await new Promise(resolve => setTimeout(resolve, 300));
         hideLoading();
     } catch (error) {
         hideLoading();
@@ -328,10 +416,10 @@ async function applyFilters() {
     };
     
     facultyState.current_page = 1;
-    
     showLoading('Applying filters...');
     await loadRecords();
     hideLoading();
+    renderRecordsTable();
 }
 
 function clearFilters() {
@@ -351,6 +439,200 @@ async function refreshRecords() {
     await loadStatistics();
     hideLoading();
 }
+
+// ==========================================
+// Quick Date Range Functions
+// ==========================================
+
+function setQuickDate(range) {
+    const today = new Date();
+    const dateFrom = document.getElementById('dateFrom');
+    const dateTo = document.getElementById('dateTo');
+    
+    const todayStr = today.toISOString().split('T')[0];
+    dateTo.value = todayStr;
+    
+    switch(range) {
+        case 'today':
+            dateFrom.value = todayStr;
+            break;
+        case 'week':
+            const weekAgo = new Date(today);
+            weekAgo.setDate(today.getDate() - 7);
+            dateFrom.value = weekAgo.toISOString().split('T')[0];
+            break;
+        case 'month':
+            const monthAgo = new Date(today);
+            monthAgo.setMonth(today.getMonth() - 1);
+            dateFrom.value = monthAgo.toISOString().split('T')[0];
+            break;
+        case 'all':
+            dateFrom.value = '';
+            dateTo.value = '';
+            break;
+    }
+    
+    applyFilters();
+}
+
+// ==========================================
+// Recent Activity Feed
+// ==========================================
+
+function updateActivityFeed() {
+    const activityFeed = document.getElementById('activityFeed');
+    
+    if (!activityFeed) return; // Guard clause
+    
+    // Get recent records (last 5)
+    const recentRecords = facultyState.records.slice(0, 5);
+    
+    if (recentRecords.length === 0) {
+        activityFeed.innerHTML = `
+            <div class="activity-item">
+                <span class="activity-icon">📭</span>
+                <div class="activity-content">
+                    <p class="activity-text">No recent activity</p>
+                    <span class="activity-time">-</span>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    activityFeed.innerHTML = recentRecords.map(record => {
+        const status = record.status || 'present';
+        const icon = status === 'present' ? '✅' : '❌';
+        const statusText = status === 'present' ? 'checked in' : 'was absent';
+        const timeAgo = getTimeAgo(record.date, record.time);
+        
+        return `
+            <div class="activity-item">
+                <span class="activity-icon">${icon}</span>
+                <div class="activity-content">
+                    <p class="activity-text"><strong>${record.student_name || 'Unknown'}</strong> ${statusText}</p>
+                    <span class="activity-time">${timeAgo}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function getTimeAgo(dateStr, timeStr) {
+    const recordDate = new Date(`${dateStr}T${timeStr}`);
+    const now = new Date();
+    const diffMs = now - recordDate;
+    const diffMins = Math.floor(diffMs / 60000);
+    
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
+    return `${Math.floor(diffMins / 1440)}d ago`;
+}
+
+// ==========================================
+// Alerts Panel
+// ==========================================
+
+function updateAlertsPanel() {
+    const alertsFeed = document.getElementById('alertsFeed');
+    const alertCount = document.getElementById('alertCount');
+    
+    // Generate sample alerts based on data
+    const alerts = [];
+    const absentCount = facultyState.records.filter(r => r.status === 'absent').length;
+    const todayDate = new Date().toISOString().split('T')[0];
+    
+    // Check for absences today
+    const absentToday = facultyState.records.filter(r => 
+        r.status === 'absent' && r.date === todayDate
+    );
+    
+    if (absentToday.length > 5) {
+        alerts.push({
+            type: 'warning',
+            icon: '⚠️',
+            text: `High absence rate: ${absentToday.length} students absent today`,
+            time: 'Today'
+        });
+    }
+    
+    // Check for low attendance rate
+    const totalToday = facultyState.records.filter(r => r.date === todayDate).length;
+    const presentToday = totalToday - absentToday.length;
+    const rate = totalToday > 0 ? (presentToday / totalToday * 100) : 100;
+    
+    if (rate < 80) {
+        alerts.push({
+            type: 'warning',
+            icon: '📉',
+            text: `Attendance rate below 80%: ${rate.toFixed(1)}%`,
+            time: 'Today'
+        });
+    }
+    
+    // Add success message if all good
+    if (alerts.length === 0) {
+        alerts.push({
+            type: 'success',
+            icon: '✅',
+            text: 'All systems operational. Attendance tracking is working perfectly!',
+            time: 'Today'
+        });
+    }
+    
+    alertCount.textContent = alerts.length;
+    
+    alertsFeed.innerHTML = alerts.map(alert => `
+        <div class="alert-item ${alert.type}">
+            <span class="alert-icon">${alert.icon}</span>
+            <div class="alert-content">
+                <p class="alert-text">${alert.text}</p>
+                <span class="alert-time">${alert.time}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ==========================================
+// Help Function
+// ==========================================
+
+function showHelp() {
+    alert(`Faculty Dashboard Help
+
+📊 Quick Stats: View real-time attendance statistics
+
+⚡ Quick Actions:
+- Add Student: Register new students
+- View All Students: See complete student database
+- Analytics: Access detailed reports and charts
+- Kiosk Mode: Launch attendance kiosk interface
+- Export Data: Download attendance records as CSV
+
+🔍 Filters:
+- Use Quick Date Range buttons for common periods
+- Or set custom date ranges manually
+- Search by student name or ID
+
+📋 Records Table:
+- View detailed attendance records
+- Export to CSV for external analysis
+- Pagination for easy navigation
+
+🔔 Recent Activity: Live feed of attendance check-ins
+⚠️ Alerts: Important notifications and warnings
+
+For technical support, contact: support@teamchaos.edu`);
+}
+
+// Update activity feed and alerts when records load
+const originalLoadRecords = loadRecords;
+loadRecords = async function() {
+    await originalLoadRecords();
+    updateActivityFeed();
+    updateAlertsPanel();
+};
 
 // ==========================================
 // Export

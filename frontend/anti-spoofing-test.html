@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti-Spoofing Test - Face Liveness Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at 20% 10%, #f7f4ff 0%, transparent 40%), 
+                        radial-gradient(circle at 90% 80%, #e9f8ff 0%, transparent 45%), #eef1f8;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        
+        .header h1 {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+        
+        .header p {
+            font-size: 18px;
+            color: #8b90a5;
+            font-weight: 500;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.92) 100%);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.15),
+                        0 8px 16px -4px rgba(0, 0, 0, 0.1),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+        }
+        
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d2f3a;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.3);
+        }
+        
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .status-overlay {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .status-overlay.live {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.95) 0%, rgba(5, 150, 105, 0.95) 100%);
+        }
+        
+        .status-overlay.spoof {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.95) 0%, rgba(220, 38, 38, 0.95) 100%);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px 32px;
+            font-weight: 700;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 12px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+        }
+        
+        .results-panel {
+            margin-top: 24px;
+        }
+        
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .score-card {
+            background: rgba(102, 126, 234, 0.05);
+            border: 2px solid rgba(102, 126, 234, 0.15);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .score-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #8b90a5;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .score-value {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(37, 99, 235, 0.1) 100%);
+            border-left: 4px solid #3b82f6;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            color: #1e40af;
+            font-size: 14px;
+        }
+        
+        .legend {
+            margin-top: 24px;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 12px;
+        }
+        
+        .legend-title {
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #2d2f3a;
+        }
+        
+        .legend-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            font-size: 14px;
+        }
+        
+        .legend-item:last-child {
+            border-bottom: none;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Face Anti-Spoofing Test</h1>
+            <p>Advanced Liveness Detection System - Prevent Photo/Video Attacks</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Camera Section -->
+            <div class="card">
+                <h2 class="card-title">📹 Live Camera Feed</h2>
+                
+                <div class="info-box">
+                    ℹ️ <strong>How it works:</strong> Our AI analyzes texture, color, frequency, motion, and image quality to detect if you're a real person or a photo/video.
+                </div>
+                
+                <div class="video-container">
+                    <video id="video" autoplay></video>
+                    <div class="status-overlay" id="statusOverlay">
+                        🔴 Camera Off
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" id="startBtn" onclick="startCamera()">
+                    🎥 Start Camera
+                </button>
+                <button class="btn btn-danger" id="testBtn" onclick="testLiveness()" style="display: none;">
+                    🛡️ Test Liveness Detection
+                </button>
+            </div>
+            
+            <!-- Results Section -->
+            <div class="card">
+                <h2 class="card-title">📊 Detection Results</h2>
+                
+                <div class="results-panel" id="resultsPanel">
+                    <div style="text-align: center; color: #8b90a5; padding: 40px 20px;">
+                        <div style="font-size: 64px; margin-bottom: 16px;">🤖</div>
+                        <p>Start camera and run test to see results</p>
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-title">🎯 Detection Methods:</div>
+                    <div class="legend-item">
+                        <span>Texture Analysis (LBP)</span>
+                        <span>25%</span>
+                    </div>
+                    <div class="legend-item">
+                        <span>Frequency Domain (FFT)</span>
+                        <span>20%</span>
+                    </div>
+                    <div class="legend-item">
+                        <span>Color Space (HSV/YCrCb)</span>
+                        <span>20%</span>
+                    </div>
+                    <div class="legend-item">
+                        <span>Motion Detection</span>
+                        <span>20%</span>
+                    </div>
+                    <div class="legend-item">
+                        <span>Image Quality & Blur</span>
+                        <span>15%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let videoStream = null;
+        let previousFrame = null;
+        
+        async function startCamera() {
+            try {
+                const video = document.getElementById('video');
+                videoStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: 640, 
+                        height: 480,
+                        facingMode: 'user'
+                    } 
+                });
+                video.srcObject = videoStream;
+                
+                document.getElementById('statusOverlay').textContent = '🟢 Camera Active - Ready for Testing';
+                document.getElementById('statusOverlay').className = 'status-overlay';
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('testBtn').style.display = 'block';
+            } catch (err) {
+                alert('Error accessing camera: ' + err.message);
+            }
+        }
+        
+        async function testLiveness() {
+            const video = document.getElementById('video');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            
+            // Capture frame
+            ctx.drawImage(video, 0, 0);
+            const imageData = canvas.toDataURL('image/jpeg', 0.95);
+            
+            document.getElementById('statusOverlay').textContent = '🔄 Analyzing... Please wait';
+            document.getElementById('statusOverlay').className = 'status-overlay';
+            
+            try {
+                // Send to backend for analysis
+                const response = await fetch('/api/test-anti-spoofing', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        image: imageData
+                    })
+                });
+                
+                const result = await response.json();
+                
+                // Update status overlay
+                if (result.is_live) {
+                    document.getElementById('statusOverlay').textContent = '✅ LIVE PERSON DETECTED';
+                    document.getElementById('statusOverlay').className = 'status-overlay live';
+                } else {
+                    document.getElementById('statusOverlay').textContent = '❌ SPOOF DETECTED';
+                    document.getElementById('statusOverlay').className = 'status-overlay spoof';
+                }
+                
+                // Display results
+                displayResults(result);
+            } catch (error) {
+                alert('Error: ' + error.message);
+                document.getElementById('statusOverlay').textContent = '❌ Test Failed';
+                document.getElementById('statusOverlay').className = 'status-overlay spoof';
+            }
+        }
+        
+        function displayResults(result) {
+            const panel = document.getElementById('resultsPanel');
+            const scores = result.details.scores;
+            
+            const html = `
+                <div class="score-grid">
+                    <div class="score-card">
+                        <div class="score-label">Overall Confidence</div>
+                        <div class="score-value">${(result.confidence * 100).toFixed(1)}%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${result.confidence * 100}%"></div>
+                        </div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-label">Status</div>
+                        <div class="score-value" style="font-size: 24px;">
+                            ${result.is_live ? '✅ LIVE' : '❌ SPOOF'}
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 24px;">
+                    <div class="legend-title">📈 Detailed Scores:</div>
+                    <div style="margin-top: 12px;">
+                        ${Object.entries(scores).map(([key, value]) => `
+                            <div style="margin-bottom: 12px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                    <span style="font-weight: 600; text-transform: capitalize;">${key}</span>
+                                    <span style="font-weight: 700; color: #667eea;">${(value * 100).toFixed(1)}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${value * 100}%"></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div style="margin-top: 24px; padding: 16px; background: ${result.is_live ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)'}; border-radius: 12px; border-left: 4px solid ${result.is_live ? '#10b981' : '#ef4444'};">
+                    <div style="font-weight: 700; margin-bottom: 8px; color: ${result.is_live ? '#047857' : '#991b1b'};">
+                        ${result.is_live ? '✅ Verification Successful' : '❌ Verification Failed'}
+                    </div>
+                    <div style="font-size: 14px; color: ${result.is_live ? '#047857' : '#991b1b'};">
+                        ${result.is_live 
+                            ? 'Real person detected. All liveness checks passed successfully.' 
+                            : 'Potential spoofing attempt detected. This appears to be a photo, video, or screen.'}
+                    </div>
+                </div>
+            `;
+            
+            panel.innerHTML = html;
+        }
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

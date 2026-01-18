@@ -12,8 +12,9 @@
     <div id="welcomeScreen" class="screen active">
         <div class="screen-content">
             <div class="header">
-                <h1>📱 Attendance Kiosk</h1>
-                <p>Quick & Secure Verification</p>
+                <h1>🎓 Team Chaos Attendance Kiosk</h1>
+                <p>Multi-Factor Authentication System</p>
+                <p class="text-muted small">Advanced Security • Zero-Trust Architecture</p>
             </div>
             
             <div class="steps-display">
@@ -64,7 +65,7 @@
                 />
             </div>
             
-            <div class="info-box">Test: A101, A102, A103, A104, A105</div>
+            <div class="info-box">✨ Demo IDs: A101, A102, A103, A0987, A7878, A7879</div>
             <div id="qrStatus" class="status-message"></div>
             
             <div class="button-group">
@@ -79,6 +80,7 @@
         <div class="screen-content">
             <div class="header">
                 <h1>Step 2: Face Verification</h1>
+                <p class="sub-header">Anti-Spoofing Liveness Detection Active 🛡️</p>
             </div>
             
             <div class="camera-box">
@@ -86,6 +88,12 @@
                 <canvas id="faceCanvas" style="display: none;"></canvas>
                 <div class="face-guide-container">
                     <div class="face-oval"></div>
+                </div>
+                
+                <!-- Anti-Spoofing Liveness Indicator -->
+                <div id="livenessIndicator" class="liveness-indicator">
+                    <div class="liveness-pulse"></div>
+                    <span class="liveness-text">🛡️ Liveness Check</span>
                 </div>
             </div>
             

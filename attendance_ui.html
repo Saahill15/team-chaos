@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Chaos - Desktop Attendance System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6C7CFF;
+            --primary-dark: #5563E8;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --bg-dark: #0F172A;
+            --bg-card: #1E293B;
+            --text-light: #F1F5F9;
+            --text-muted: #94A3B8;
+            --border: #334155;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 24px 32px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-title i {
+            font-size: 32px;
+            color: #fff;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .header-title p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 4px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 2px solid var(--success);
+            border-radius: 12px;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        .status-badge i {
+            font-size: 20px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-header i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .card-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #video-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 250px;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50% 50% 45% 45%;
+            pointer-events: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.3); }
+            50% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.1); }
+        }
+
+        .stage-indicator {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stage-step {
+            flex: 1;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stage-step.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(108, 124, 255, 0.5);
+        }
+
+        .stage-step.completed {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .stage-step i {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .stage-step span {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .student-info {
+            background: rgba(108, 124, 255, 0.1);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .student-info h3 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .student-info p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-card i {
+            font-size: 32px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .stat-card.success i { color: var(--success); }
+        .stat-card.warning i { color: var(--warning); }
+        .stat-card.primary i { color: var(--primary); }
+        .stat-card.error i { color: var(--error); }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .recent-attendance {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .attendance-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .attendance-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .attendance-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .attendance-name {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .attendance-id {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .attendance-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .message-box {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .message-box.show {
+            display: flex;
+        }
+
+        .message-box.success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid var(--success);
+            color: var(--success);
+        }
+
+        .message-box.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid var(--error);
+            color: var(--error);
+        }
+
+        .message-box.info {
+            background: rgba(108, 124, 255, 0.1);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(108, 124, 255, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar styling */
+        .recent-attendance::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .recent-attendance::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .recent-attendance::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <i class="fas fa-graduation-cap"></i>
+                <div>
+                    <h1>Team Chaos - Attendance System</h1>
+                    <p>Multi-Factor Desktop Attendance Application</p>
+                </div>
+            </div>
+            <div class="status-badge">
+                <i class="fas fa-circle"></i>
+                <span>SYSTEM ACTIVE</span>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Left Column - Camera & Stages -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-video"></i>
+                        <h2>Live Camera Feed</h2>
+                    </div>
+
+                    <!-- Stage Indicator -->
+                    <div class="stage-indicator">
+                        <div class="stage-step" id="stage-qr">
+                            <i class="fas fa-qrcode"></i>
+                            <span>QR Scan</span>
+                        </div>
+                        <div class="stage-step" id="stage-face">
+                            <i class="fas fa-face-smile"></i>
+                            <span>Face Verify</span>
+                        </div>
+                        <div class="stage-step" id="stage-fingerprint">
+                            <i class="fas fa-fingerprint"></i>
+                            <span>Fingerprint</span>
+                        </div>
+                        <div class="stage-step" id="stage-success">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Complete</span>
+                        </div>
+                    </div>
+
+                    <!-- Message Box -->
+                    <div class="message-box" id="message-box">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="message-text"></span>
+                    </div>
+
+                    <!-- Student Info (hidden initially) -->
+                    <div class="student-info" id="student-info" style="display: none;">
+                        <h3 id="student-name">-</h3>
+                        <p><i class="fas fa-id-card"></i> <span id="student-id">-</span></p>
+                        <p><i class="fas fa-graduation-cap"></i> <span id="student-course">-</span></p>
+                    </div>
+
+                    <!-- Camera View -->
+                    <div class="camera-container">
+                        <img id="video-feed" src="http://localhost:8080/video_feed" alt="Camera Feed">
+                        <div class="camera-overlay"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Stats & Recent Attendance -->
+            <div>
+                <!-- Statistics -->
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line"></i>
+                        <h2>Today's Statistics</h2>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card success">
+                            <i class="fas fa-user-check"></i>
+                            <div class="stat-value" id="stat-present">0</div>
+                            <div class="stat-label">Present</div>
+                        </div>
+                        <div class="stat-card error">
+                            <i class="fas fa-user-xmark"></i>
+                            <div class="stat-value" id="stat-absent">0</div>
+                            <div class="stat-label">Absent</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <i class="fas fa-clock"></i>
+                            <div class="stat-value" id="stat-late">0</div>
+                            <div class="stat-label">Late</div>
+                        </div>
+                        <div class="stat-card primary">
+                            <i class="fas fa-users"></i>
+                            <div class="stat-value" id="stat-total">0</div>
+                            <div class="stat-label">Total Students</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Attendance -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-history"></i>
+                        <h2>Recent Attendance</h2>
+                    </div>
+
+                    <div class="recent-attendance" id="recent-attendance">
+                        <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                            <i class="fas fa-clock" style="font-size: 48px; margin-bottom: 16px; opacity: 0.3;"></i>
+                            <p>No recent attendance records</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = 'http://localhost:8080';
+
+        // Current state
+        let currentStage = 'QR_SCAN';
+        let studentData = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('✅ Attendance UI Loaded');
+            
+            // Start polling for status
+            setInterval(updateStatus, 1000);
+            
+            // Start polling for analytics
+            setInterval(updateAnalytics, 3000);
+            
+            // Initial load
+            updateStatus();
+            updateAnalytics();
+        });
+
+        // Update stage indicators
+        function updateStageUI(stage) {
+            const stages = ['QR_SCAN', 'FACIAL', 'FINGERPRINT', 'SUCCESS'];
+            const elements = ['stage-qr', 'stage-face', 'stage-fingerprint', 'stage-success'];
+            
+            elements.forEach((id, index) => {
+                const el = document.getElementById(id);
+                el.classList.remove('active', 'completed');
+                
+                if (stages[index] === stage) {
+                    el.classList.add('active');
+                } else if (stages.indexOf(stage) > index) {
+                    el.classList.add('completed');
+                }
+            });
+        }
+
+        // Show message
+        function showMessage(text, type = 'info') {
+            const box = document.getElementById('message-box');
+            const textEl = document.getElementById('message-text');
+            
+            box.className = `message-box show ${type}`;
+            textEl.textContent = text;
+            
+            const icon = box.querySelector('i');
+            icon.className = 'fas ' + (
+                type === 'success' ? 'fa-check-circle' :
+                type === 'error' ? 'fa-exclamation-circle' :
+                'fa-info-circle'
+            );
+        }
+
+        // Update status from backend
+        async function updateStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/api/status`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentStage = data.stage;
+                    updateStageUI(data.stage);
+                    
+                    // Update student info
+                    if (data.student_id) {
+                        document.getElementById('student-info').style.display = 'block';
+                        document.getElementById('student-name').textContent = data.student_name || 'Unknown';
+                        document.getElementById('student-id').textContent = data.student_id;
+                        document.getElementById('student-course').textContent = data.student_course || 'N/A';
+                    } else {
+                        document.getElementById('student-info').style.display = 'none';
+                    }
+                    
+                    // Show appropriate message
+                    if (data.stage === 'QR_SCAN') {
+                        showMessage('📱 Please scan your QR code to begin', 'info');
+                    } else if (data.stage === 'FACIAL') {
+                        showMessage('👤 Looking at camera for facial verification...', 'info');
+                    } else if (data.stage === 'FINGERPRINT') {
+                        showMessage('👆 Please provide fingerprint for final verification', 'info');
+                    } else if (data.stage === 'SUCCESS') {
+                        showMessage('✅ Attendance marked successfully!', 'success');
+                    } else if (data.stage === 'COMPLETE') {
+                        showMessage('✨ Ready for next student', 'success');
+                    }
+                    
+                    // Show error if present
+                    if (data.error) {
+                        showMessage('❌ ' + data.error, 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Status update error:', error);
+            }
+        }
+
+        // Update analytics
+        async function updateAnalytics() {
+            try {
+                const response = await fetch(`${API_BASE}/api/analytics`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('stat-present').textContent = data.present_today || 0;
+                    document.getElementById('stat-absent').textContent = data.absent_today || 0;
+                    document.getElementById('stat-late').textContent = data.late_today || 0;
+                    document.getElementById('stat-total').textContent = data.total_students || 0;
+                    
+                    // Update recent attendance
+                    if (data.recent_attendance && data.recent_attendance.length > 0) {
+                        const container = document.getElementById('recent-attendance');
+                        container.innerHTML = data.recent_attendance.map(record => `
+                            <div class="attendance-item">
+                                <div class="attendance-item-left">
+                                    <div class="attendance-avatar">
+                                        ${record.student_id ? record.student_id.substring(0, 2).toUpperCase() : '??'}
+                                    </div>
+                                    <div>
+                                        <div class="attendance-name">${record.student_name || 'Unknown'}</div>
+                                        <div class="attendance-id">${record.student_id || 'N/A'}</div>
+                                    </div>
+                                </div>
+                                <div class="attendance-time">
+                                    ${record.marked_at ? new Date(record.marked_at).toLocaleTimeString() : 'Just now'}
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Analytics update error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

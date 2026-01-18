@@ -291,7 +291,7 @@ function scanQRCode(video, canvas) {
                 const qrInput = document.getElementById('qrInput');
                 qrInput.value = qrData;
                 
-                showStatus('qrStatus', '✓ QR code scanned!', 'success');
+                showStatus('qrStatus', '📷 QR code detected, verifying...', 'info');
                 
                 // Auto-submit after brief delay
                 setTimeout(() => {
@@ -326,12 +326,13 @@ async function handleQRSubmit() {
     
     // Simple empty check (no validation logic)
     if (!qrValue) {
-        showStatus('qrStatus', 'Please scan your QR code', 'error');
+        showStatus('qrStatus', '⚠️ Please enter your Student ID or scan QR code', 'error');
+        qrInput.focus();
         return;
     }
     
     hideStatus('qrStatus');
-    showLoading('Verifying QR code...');
+    showLoading('🔍 Verifying Student ID...');
     
     try {
         // Send QR value to backend
@@ -358,7 +359,12 @@ async function handleQRSubmit() {
             
             // Show student info if provided
             if (data.student_info) {
-                showStatus('qrStatus', `✓ Welcome ${data.student_info.name}! (ID: ${data.student_info.id})`, 'success');
+                showStatus('qrStatus', `✓ Verified! Welcome ${data.student_info.name}! (ID: ${data.student_info.id})`, 'success');
+                setTimeout(() => {
+                    hideStatus('qrStatus');
+                }, 1500);
+            } else {
+                showStatus('qrStatus', `✓ Student ID verified!`, 'success');
                 setTimeout(() => {
                     hideStatus('qrStatus');
                 }, 1500);
@@ -375,14 +381,16 @@ async function handleQRSubmit() {
             }
         } else {
             // Backend rejected QR code
-            const errorMsg = data.error || data.message || 'Invalid QR code';
-            showStatus('qrStatus', `❌ ${errorMsg}\n💡 Try: A101, A102, A103, A104, or A105`, 'error');
+            const errorMsg = data.error || data.message || 'Invalid Student ID';
+            showStatus('qrStatus', `❌ ${errorMsg}\n💡 Demo IDs: A101, A102, A103, A0987, A7878, A7879`, 'error');
             qrInput.value = '';
             qrInput.focus();
         }
     } catch (error) {
         hideLoading();
-        showStatus('qrStatus', 'Connection error. Please try again.', 'error');
+        console.error('QR verification error:', error);
+        showStatus('qrStatus', '❌ Connection error. Please check if the server is running and try again.', 'error');
+        qrInput.focus();
     }
 }
 
@@ -534,6 +542,12 @@ async function handleFaceCapture() {
     }
     
     hideStatus('faceStatus');
+    
+    // Show liveness checking indicator
+    const livenessIndicator = document.getElementById('livenessIndicator');
+    livenessIndicator.className = 'liveness-indicator checking';
+    livenessIndicator.querySelector('.liveness-text').textContent = '🔍 Checking Liveness...';
+    
     showLoading('📸 Capturing and analyzing face...');
     
     try {
@@ -563,6 +577,18 @@ async function handleFaceCapture() {
         const data = await response.json();
         hideLoading();
         
+        // Check anti-spoofing results
+        if (data.anti_spoofing) {
+            const { is_live, confidence } = data.anti_spoofing;
+            if (is_live) {
+                livenessIndicator.className = 'liveness-indicator';
+                livenessIndicator.querySelector('.liveness-text').textContent = `✅ Live (${Math.round(confidence * 100)}%)`;
+            } else {
+                livenessIndicator.className = 'liveness-indicator failed';
+                livenessIndicator.querySelector('.liveness-text').textContent = '❌ Spoof Detected';
+            }
+        }
+        
         // ZERO-TRUST: Follow backend instructions
         if (data.success && data.next_step === 'fingerprint') {
             showStatus('faceStatus', '✓ Face verified successfully!', 'success');
@@ -578,17 +604,23 @@ async function handleFaceCapture() {
                 // Backend approved face - move to fingerprint
                 showScreen('fingerprintScreen');
                 focusFingerprintInput();
-            }, 1000);
+            }, 1500);
         } else if (data.next_step === 'retry') {
             // Backend wants another attempt
+            livenessIndicator.className = 'liveness-indicator failed';
+            livenessIndicator.querySelector('.liveness-text').textContent = '❌ Verification Failed';
             showStatus('faceStatus', data.message || 'Face not recognized. Try again.', 'error');
         } else {
             // Unexpected response
+            livenessIndicator.className = 'liveness-indicator failed';
             showStatus('faceStatus', data.error || data.message || 'Verification failed', 'error');
         }
     } catch (error) {
         hideLoading();
         console.error('Face verification error:', error);
+        const livenessIndicator = document.getElementById('livenessIndicator');
+        livenessIndicator.className = 'liveness-indicator failed';
+        livenessIndicator.querySelector('.liveness-text').textContent = '❌ Error';
         showStatus('faceStatus', '❌ Connection error. Check network and try again.', 'error');
     }
 }
