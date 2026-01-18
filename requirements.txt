@@ -20,7 +20,7 @@ Pillow>=10.0.0
 # Person 2: Database & Analytics
 # ============================================================================
 pandas>=2.0.0
-sqlite3  # Built-in with Python
+mysql-connector-python>=8.0.0
 
 # ============================================================================
 # Person 3: Multi-Factor Authentication
@@ -36,3 +36,5 @@ sqlite3  # Built-in with Python
 # Additional Utilities
 # ============================================================================
 python-dotenv>=1.0.0
+requests>=2.31.0
+PyJWT>=2.8.0
