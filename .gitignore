@@ -68,12 +68,15 @@ temp/
 
 # Backup files
 *.bak
+*.backup
 *_backup.*
 backup/
 
-# Test files - Keep test scripts
-# test_*.py
-# *_test.py
+# Sample/Test files
+sample_*.json
+test_*.py
+*_test.py
+interactive_tester.py
 
 # Documentation build
 docs/_build/
